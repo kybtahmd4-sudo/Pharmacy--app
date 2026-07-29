@@ -1,0 +1,3062 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>عيادة غزة — النظام الطبي والمحاسبي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --teal-900:#0B3B3D;
+    --teal-700:#0E4749;
+    --teal-500:#17787A;
+    --teal-300:#5FADA9;
+    --sand-100:#FAF7F2;
+    --sand-200:#F1EBDD;
+    --ink-900:#1B2523;
+    --ink-600:#4B5A57;
+    --gold-500:#C9A227;
+    --gold-100:#F3E7C2;
+    --red-600:#B3261E;
+    --red-100:#F8DEDC;
+    --green-600:#2E7D5B;
+    --green-100:#DCEEE4;
+    --radius-lg:22px;
+    --radius-md:14px;
+    --shadow-1:0 2px 10px rgba(11,59,61,0.08);
+    --shadow-2:0 10px 30px rgba(11,59,61,0.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:'Tajawal',sans-serif;
+    background:var(--sand-100);
+    color:var(--ink-900);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{font-family:'Almarai',sans-serif;}
+  button{font-family:inherit;cursor:pointer;border:none;}
+  input,select,textarea{font-family:inherit;}
+  ::selection{background:var(--gold-100);}
+
+  /* ---------- App shell ---------- */
+  #app{display:none;height:100vh;}
+  .shell{display:flex;height:100%;}
+
+  .sidebar{
+    width:88px;
+    background:linear-gradient(180deg,var(--teal-900),var(--teal-700));
+    display:flex;flex-direction:column;align-items:center;
+    padding:18px 0;flex-shrink:0;
+    position:relative;z-index:5;
+  }
+  .sidebar .brand{
+    width:46px;height:46px;border-radius:14px;background:var(--gold-500);
+    display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:22px;
+    box-shadow:var(--shadow-1);
+  }
+  .navlist{display:flex;flex-direction:column;gap:6px;width:100%;align-items:center;flex:1;}
+  .navitem{
+    width:64px;padding:10px 4px;border-radius:16px;background:transparent;color:#CFE3E1;
+    display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;
+    transition:.15s;text-align:center;
+  }
+  .navitem .ic{font-size:20px;}
+  .navitem:hover{background:rgba(255,255,255,0.08);color:#fff;}
+  .navitem.active{background:var(--gold-500);color:var(--teal-900);font-weight:700;}
+  .logout-btn{width:64px;padding:10px 4px;border-radius:16px;background:transparent;color:#CFE3E1;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;}
+  .logout-btn:hover{background:rgba(255,255,255,0.08);color:#fff;}
+
+  .main{flex:1;overflow-y:auto;min-width:0;}
+  .topbar{
+    position:sticky;top:0;z-index:4;background:rgba(250,247,242,0.9);backdrop-filter:blur(6px);
+    padding:18px 28px;display:flex;justify-content:space-between;align-items:center;
+    border-bottom:1px solid var(--sand-200);
+  }
+  .topbar h1{font-size:20px;margin:0;color:var(--teal-900);}
+  .topbar .sub{font-size:12.5px;color:var(--ink-600);margin-top:2px;}
+  .topbar-right{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--ink-600);}
+  .pill-date{background:var(--sand-200);padding:6px 14px;border-radius:99px;font-weight:700;color:var(--teal-700);}
+
+  .view{display:none;padding:24px 28px 60px;max-width:1180px;}
+  .view.active{display:block;}
+
+  /* ---------- Capsule KPI cards (signature element) ---------- */
+  .kpi-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:26px;}
+  .kpi{
+    flex:1 1 210px;min-width:200px;
+    border-radius:999px;
+    display:flex;align-items:stretch;overflow:hidden;
+    box-shadow:var(--shadow-1);
+    border:1px solid rgba(11,59,61,0.06);
+  }
+  .kpi .half{padding:16px 18px;flex:1;display:flex;flex-direction:column;justify-content:center;}
+  .kpi .half.a{background:var(--teal-700);color:#fff;border-radius:999px 0 0 999px;}
+  .kpi .half.b{background:#fff;border-radius:0 999px 999px 0;}
+  .kpi.warn .half.a{background:var(--gold-500);color:var(--teal-900);}
+  .kpi.danger .half.a{background:var(--red-600);}
+  .kpi.good .half.a{background:var(--green-600);}
+  .kpi .num{font-family:'Almarai',sans-serif;font-size:24px;font-weight:800;line-height:1;}
+  .kpi .lbl{font-size:11.5px;margin-top:6px;opacity:.9;}
+  .kpi .lbl2{font-size:11px;color:var(--ink-600);}
+  .kpi .num2{font-size:15px;font-weight:700;color:var(--teal-900);}
+
+  /* ---------- Cards / tables ---------- */
+  .card{background:#fff;border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-1);margin-bottom:20px;border:1px solid rgba(11,59,61,0.05);}
+  .card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;}
+  .card-head h2{font-size:16px;margin:0;color:var(--teal-900);}
+  .card-head .hint{font-size:12px;color:var(--ink-600);}
+
+  .btn{padding:10px 18px;border-radius:12px;font-weight:700;font-size:13.5px;transition:.15s;display:inline-flex;align-items:center;gap:6px;}
+  .btn-primary{background:var(--teal-700);color:#fff;}
+  .btn-primary:hover{background:var(--teal-900);}
+  .btn-gold{background:var(--gold-500);color:var(--teal-900);}
+  .btn-gold:hover{filter:brightness(1.05);}
+  .btn-ghost{background:var(--sand-200);color:var(--teal-900);}
+  .btn-ghost:hover{background:#e9e1cb;}
+  .btn-danger{background:var(--red-100);color:var(--red-600);}
+  .btn-danger:hover{background:#f3c9c6;}
+  .btn-sm{padding:6px 12px;font-size:12px;border-radius:9px;}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  thead th{text-align:right;color:var(--ink-600);font-weight:700;font-size:12px;padding:8px 10px;border-bottom:2px solid var(--sand-200);white-space:nowrap;}
+  tbody td{padding:10px 10px;border-bottom:1px solid var(--sand-200);vertical-align:middle;}
+  tbody tr:hover{background:var(--sand-100);}
+  .tag{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700;}
+  .tag-red{background:var(--red-100);color:var(--red-600);}
+  .tag-gold{background:var(--gold-100);color:#8a6d10;}
+  .tag-green{background:var(--green-100);color:var(--green-600);}
+  .tag-teal{background:var(--sand-200);color:var(--teal-700);}
+  .muted{color:var(--ink-600);}
+  .num-mono{font-variant-numeric:tabular-nums;}
+
+  .form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;}
+  .field label{display:block;font-size:12px;color:var(--ink-600);margin-bottom:5px;font-weight:700;}
+  .field input,.field select,.field textarea{
+    width:100%;padding:10px 12px;border:1.5px solid var(--sand-200);border-radius:11px;font-size:13.5px;background:#fff;color:var(--ink-900);
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--teal-500);}
+
+  .empty{text-align:center;padding:40px 10px;color:var(--ink-600);}
+  .empty .ic{font-size:34px;margin-bottom:8px;}
+
+  /* ---------- Modal ---------- */
+  .modal-bg{position:fixed;inset:0;background:rgba(11,35,36,0.45);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;}
+  .modal-bg.active{display:flex;}
+  .modal{background:#fff;border-radius:var(--radius-lg);padding:22px;max-width:520px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-2);}
+  .modal h3{margin:0 0 14px;font-size:17px;color:var(--teal-900);}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
+
+  /* toast */
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--teal-900);color:#fff;padding:12px 20px;border-radius:12px;font-size:13.5px;font-weight:700;box-shadow:var(--shadow-2);z-index:100;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;}
+  .toast.show{opacity:1;transform:translateY(0);}
+
+  /* login */
+  #login-screen{
+    min-height:100vh;position:relative;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+    background:
+      radial-gradient(circle at 25% 15%,rgba(201,162,39,0.16),transparent 45%),
+      radial-gradient(circle at 80% 85%,rgba(95,173,169,0.20),transparent 50%),
+      linear-gradient(160deg,#0B3B3D 0%,#0E4749 55%,#123f41 100%);
+    padding:24px;
+  }
+  #login-screen::before{
+    content:'';position:absolute;inset:0;opacity:.05;pointer-events:none;
+    background-image:
+      linear-gradient(rgba(255,255,255,.5) 1.5px,transparent 1.5px),
+      linear-gradient(90deg,rgba(255,255,255,.5) 1.5px,transparent 1.5px);
+    background-size:38px 38px;
+    -webkit-mask-image:radial-gradient(ellipse at center,#000 55%,transparent 78%);
+    mask-image:radial-gradient(ellipse at center,#000 55%,transparent 78%);
+  }
+  #login-screen::after{width:260px;height:260px;border-radius:50%;background:var(--teal-300);opacity:.12;filter:blur(2px);position:absolute;bottom:-70px;left:-60px;content:'';}
+  .login-deco{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+  .login-deco span{position:absolute;border-radius:999px;background:rgba(255,255,255,0.05);}
+  .login-deco span:nth-child(1){width:120px;height:48px;top:14%;left:8%;transform:rotate(-18deg);}
+  .login-deco span:nth-child(2){width:90px;height:36px;bottom:12%;right:10%;transform:rotate(24deg);}
+  .login-deco span:nth-child(3){width:60px;height:60px;top:55%;left:4%;background:rgba(201,162,39,0.10);}
+
+  .login-card{
+    position:relative;z-index:2;background:rgba(255,255,255,0.97);
+    border-radius:28px;padding:38px 30px 32px;width:100%;max-width:380px;
+    box-shadow:0 24px 60px rgba(6,30,31,0.35),0 2px 8px rgba(0,0,0,0.06);
+    text-align:center;border-top:4px solid var(--gold-500);
+    animation:loginRise .5s ease both;
+  }
+  @keyframes loginRise{ from{opacity:0;transform:translateY(14px);} to{opacity:1;transform:translateY(0);} }
+  .login-card .brand-badge{
+    width:68px;height:68px;border-radius:22px;
+    background:linear-gradient(150deg,var(--gold-500),#a97f14);
+    display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 14px;
+    box-shadow:0 0 0 6px rgba(201,162,39,0.14),0 10px 22px rgba(201,162,39,0.35);
+  }
+  .login-card h1{font-size:22px;font-weight:800;margin:0 0 4px;color:var(--teal-900);letter-spacing:.3px;}
+  .login-card .sub{font-size:12.5px;color:var(--teal-700);font-weight:700;margin-bottom:2px;letter-spacing:.1px;}
+  .login-card .credit{font-size:11px;color:#9a801f;font-weight:700;letter-spacing:.2px;display:block;margin-bottom:20px;}
+  .login-card .hint-lbl{font-size:11.5px;color:var(--ink-600);margin-bottom:2px;font-weight:700;}
+
+  .pin-dots{display:flex;justify-content:center;gap:14px;margin:14px 0 6px;direction:ltr;}
+  .pin-dot{width:15px;height:15px;border-radius:50%;background:var(--sand-200);border:1.5px solid var(--sand-200);transition:transform .15s ease,background .15s ease;}
+  .pin-dot.filled{background:var(--teal-700);border-color:var(--teal-700);transform:scale(1.2);}
+  .pin-dots.shake{animation:pinShake .4s ease;}
+  @keyframes pinShake{
+    10%,90%{transform:translateX(-2px);} 20%,80%{transform:translateX(4px);}
+    30%,50%,70%{transform:translateX(-8px);} 40%,60%{transform:translateX(8px);}
+  }
+  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:16px;direction:ltr;}
+  .keypad button{
+    padding:16px 0;border-radius:16px;background:var(--sand-100);font-size:19px;font-weight:700;
+    color:var(--teal-900);border:1px solid rgba(11,59,61,0.06);transition:transform .08s ease,background .15s ease;
+  }
+  .keypad button:hover{background:var(--sand-200);}
+  .keypad button:active{transform:scale(0.93);}
+  .keypad button.key-action{background:transparent;border:none;color:var(--ink-600);font-size:17px;}
+  .keypad button.key-enter{background:var(--teal-700);color:#fff;}
+  .keypad button.key-enter:hover{background:var(--teal-900);}
+  .login-err{min-height:0;margin:8px 0 0;}
+  .login-err.show{
+    background:var(--red-100);color:var(--red-600);font-weight:700;font-size:12.5px;
+    padding:9px 14px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:6px;
+    animation:errPop .25s ease;
+  }
+  @keyframes errPop{ from{opacity:0;transform:translateY(-4px);} to{opacity:1;transform:translateY(0);} }
+
+  /* search box */
+  .search-box{position:relative;}
+  .gsr-item:hover{background:var(--sand-100);}
+  .search-box input{padding-left:36px;}
+  .search-box .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink-600);}
+
+  .cart-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--sand-200);}
+  .cart-row .name{flex:1;font-weight:700;font-size:13.5px;}
+  .qty-ctrl{display:flex;align-items:center;gap:6px;}
+  .qty-ctrl button{width:26px;height:26px;border-radius:8px;background:var(--sand-200);font-weight:800;}
+  .qty-ctrl span{width:28px;text-align:center;font-weight:700;}
+
+  @media(max-width:760px){
+    .sidebar{width:64px;}
+    .navitem{width:52px;font-size:9.5px;padding:8px 2px;}
+    .navitem .ic{font-size:17px;}
+    .view{padding:16px 14px 60px;}
+    .topbar{padding:14px 16px;flex-wrap:wrap;row-gap:10px;}
+    .topbar > div[style*="max-width:320px"]{order:3;max-width:100% !important;margin:0 !important;flex-basis:100%;}
+  }
+
+  /* print */
+  @media print{
+    @page{ margin:14mm; }
+    body *{visibility:hidden;}
+    #print-area, #print-area *{visibility:visible;}
+    #print-area{display:block !important;position:absolute;top:0;right:0;left:0;padding:20px;}
+    .pdf-break{page-break-before:always;}
+    .pdf-avoid-break{page-break-inside:avoid;}
+  }
+  #print-area{display:none;}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login-screen">
+  <div class="login-deco"><span></span><span></span><span></span></div>
+  <div class="login-card">
+    <div class="brand-badge">🏥</div>
+    <h1>عيادة غزة</h1>
+    <div class="sub">النظام الطبي والمحاسبي — د. عبد الحميد كعيبة</div>
+    <div class="credit">تصميم: د.ص/ أحمد كعيبة</div>
+    <div class="hint-lbl">أدخل رمز الدخول</div>
+    <div class="pin-dots" id="pinDots"></div>
+    <div class="login-err" id="loginErr"></div>
+    <div class="keypad" id="keypad"></div>
+  </div>
+</div>
+
+<!-- ============ REMOTE LOCK SCREEN ============ -->
+<div id="blockScreen" style="display:none;min-height:100vh;align-items:center;justify-content:center;background:linear-gradient(160deg,#0B3B3D,#0E4749);color:#fff;text-align:center;padding:24px;">
+  <div style="max-width:380px;">
+    <div style="font-size:44px;margin-bottom:10px;">🔒</div>
+    <h2 style="margin:0 0 8px;color:#fff;">التطبيق موقوف مؤقتًا</h2>
+    <p id="blockMsg" style="color:#CFE3E1;font-size:13.5px;line-height:1.8;margin:0;"></p>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app">
+  <div class="shell">
+    <div class="sidebar">
+      <div class="brand">🏥</div>
+      <div class="navlist" id="navlist"></div>
+      <button class="logout-btn" id="logoutBtn"><span class="ic">🚪</span>خروج</button>
+    </div>
+    <div class="main">
+      <div class="topbar">
+        <div>
+          <h1 id="topTitle">لوحة التحكم</h1>
+          <div class="sub" id="topSub">نظرة عامة على العيادة والصيدلية</div>
+        </div>
+        <div style="position:relative;flex:1;max-width:320px;margin:0 18px;">
+          <div class="search-box"><span class="ic">🔎</span><input id="globalSearch" placeholder="بحث سريع: دواء، عميل، مورد، فاتورة..." autocomplete="off"></div>
+          <div id="globalSearchResults" style="display:none;position:absolute;top:44px;right:0;left:0;background:#fff;border-radius:14px;box-shadow:var(--shadow-2);max-height:340px;overflow-y:auto;z-index:20;border:1px solid var(--sand-200);"></div>
+        </div>
+        <div class="topbar-right">
+          <span class="pill-date" id="userBadge" style="display:none;"></span>
+          <button id="bellBtn" style="position:relative;background:var(--sand-200);width:38px;height:38px;border-radius:50%;font-size:16px;display:flex;align-items:center;justify-content:center;">
+            🔔<span id="bellBadge" style="display:none;position:absolute;top:-3px;left:-3px;background:var(--red-600);color:#fff;font-size:10px;font-weight:800;border-radius:99px;min-width:17px;height:17px;padding:0 3px;align-items:center;justify-content:center;">0</span>
+          </button>
+          <span class="pill-date" id="todayPill"></span>
+        </div>
+      </div>
+
+      <!-- Views injected by JS below -->
+      <div id="views"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalBg"><div class="modal" id="modalBox"></div></div>
+<div class="modal-bg" id="scanBg">
+  <div class="modal" style="max-width:420px;text-align:center;">
+    <h3>📷 مسح الباركود</h3>
+    <video id="scanVideo" style="width:100%;border-radius:14px;background:#000;min-height:220px;" playsinline muted autoplay></video>
+    <div id="scanMsg" class="muted" style="font-size:12.5px;margin-top:10px;"></div>
+    <div class="modal-actions" style="justify-content:center;"><button class="btn btn-ghost" onclick="closeScan()">إلغاء</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div id="print-area"></div>
+
+<script>
+/* ---------------------- تحسين إمكانية التثبيت كأيقونة على الشاشة الرئيسية ---------------------- */
+(function setupInstallability(){
+  try{
+    const canvas = document.createElement('canvas');
+    canvas.width = 512; canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+    const r = 90;
+    ctx.fillStyle = '#0E4749';
+    ctx.beginPath();
+    ctx.moveTo(r,0); ctx.lineTo(512-r,0); ctx.quadraticCurveTo(512,0,512,r);
+    ctx.lineTo(512,512-r); ctx.quadraticCurveTo(512,512,512-r,512);
+    ctx.lineTo(r,512); ctx.quadraticCurveTo(0,512,0,512-r);
+    ctx.lineTo(0,r); ctx.quadraticCurveTo(0,0,r,0);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#C9A227';
+    ctx.beginPath(); ctx.arc(256,256,170,0,Math.PI*2); ctx.fill();
+    ctx.font = '250px sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('🏥', 256, 278);
+    const iconUrl = canvas.toDataURL('image/png');
+
+    const manifest = {
+      name:'عيادة غزة — النظام الطبي والمحاسبي', short_name:'عيادة غزة',
+      start_url: location.href, display:'standalone',
+      background_color:'#0E4749', theme_color:'#0E4749',
+      icons:[{src:iconUrl,sizes:'512x512',type:'image/png'},{src:iconUrl,sizes:'192x192',type:'image/png'}]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], {type:'application/manifest+json'});
+    const link = document.createElement('link');
+    link.rel='manifest'; link.href=URL.createObjectURL(blob);
+    document.head.appendChild(link);
+
+    const appleIcon = document.createElement('link');
+    appleIcon.rel='apple-touch-icon'; appleIcon.href=iconUrl;
+    document.head.appendChild(appleIcon);
+
+    const themeMeta = document.createElement('meta');
+    themeMeta.name='theme-color'; themeMeta.content='#0E4749';
+    document.head.appendChild(themeMeta);
+  }catch(e){ /* المتصفح لا يدعم هذه الميزة — التطبيق يستمر بالعمل عاديًا */ }
+})();
+
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btn = document.getElementById('installAppBtn');
+  if(btn) btn.style.display='inline-flex';
+});
+window.addEventListener('appinstalled', ()=>{
+  deferredInstallPrompt = null;
+  const btn = document.getElementById('installAppBtn');
+  if(btn) btn.style.display='none';
+  showToast && showToast('✅ تم تثبيت التطبيق على جهازك');
+});
+async function triggerInstall(){
+  if(!deferredInstallPrompt){ showToast('⚠️ التثبيت غير متاح الآن — جرّب من قائمة المتصفح "إضافة إلى الشاشة الرئيسية"'); return; }
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  document.getElementById('installAppBtn').style.display='none';
+}
+
+/* =====================================================================
+   عيادة غزة — النظام الطبي والمحاسبي
+   تطبيق ويب يعمل بالكامل دون إنترنت، يخزن البيانات محليًا عبر IndexedDB
+   ===================================================================== */
+
+/* ---------------------- طبقة قاعدة البيانات ---------------------- */
+const DB_NAME = 'ClinicDB';
+const DB_VERSION = 7;
+let db;
+
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e)=>{
+      const d = e.target.result;
+      if(!d.objectStoreNames.contains('meds')){
+        const s = d.createObjectStore('meds',{keyPath:'id',autoIncrement:true});
+        s.createIndex('name','name'); s.createIndex('barcode','barcode');
+      }
+      if(!d.objectStoreNames.contains('customers')){
+        const s = d.createObjectStore('customers',{keyPath:'id',autoIncrement:true});
+        s.createIndex('name','name'); s.createIndex('phone','phone');
+      }
+      if(!d.objectStoreNames.contains('sales')){
+        const s = d.createObjectStore('sales',{keyPath:'id',autoIncrement:true});
+        s.createIndex('customerId','customerId'); s.createIndex('date','date');
+      }
+      if(!d.objectStoreNames.contains('payments')){
+        const s = d.createObjectStore('payments',{keyPath:'id',autoIncrement:true});
+        s.createIndex('customerId','customerId'); s.createIndex('date','date');
+      }
+      if(!d.objectStoreNames.contains('settings')){
+        d.createObjectStore('settings',{keyPath:'key'});
+      }
+      if(!d.objectStoreNames.contains('patients')){
+        const s = d.createObjectStore('patients',{keyPath:'id',autoIncrement:true});
+        s.createIndex('name','name'); s.createIndex('phone','phone');
+      }
+      if(!d.objectStoreNames.contains('appointments')){
+        const s = d.createObjectStore('appointments',{keyPath:'id',autoIncrement:true});
+        s.createIndex('patientId','patientId'); s.createIndex('date','date');
+      }
+      if(!d.objectStoreNames.contains('visits')){
+        const s = d.createObjectStore('visits',{keyPath:'id',autoIncrement:true});
+        s.createIndex('patientId','patientId'); s.createIndex('date','date');
+      }
+      if(!d.objectStoreNames.contains('suppliers')){
+        const s = d.createObjectStore('suppliers',{keyPath:'id',autoIncrement:true});
+        s.createIndex('name','name');
+      }
+      if(!d.objectStoreNames.contains('purchases')){
+        const s = d.createObjectStore('purchases',{keyPath:'id',autoIncrement:true});
+        s.createIndex('supplierId','supplierId'); s.createIndex('date','date');
+      }
+      if(!d.objectStoreNames.contains('supplierPayments')){
+        const s = d.createObjectStore('supplierPayments',{keyPath:'id',autoIncrement:true});
+        s.createIndex('supplierId','supplierId'); s.createIndex('date','date');
+      }
+      if(!d.objectStoreNames.contains('supplierReturns')){
+        const s = d.createObjectStore('supplierReturns',{keyPath:'id',autoIncrement:true});
+        s.createIndex('supplierId','supplierId'); s.createIndex('date','date');
+      }
+      if(!d.objectStoreNames.contains('users')){
+        const s = d.createObjectStore('users',{keyPath:'id',autoIncrement:true});
+        s.createIndex('pin','pin'); s.createIndex('role','role');
+      }
+      if(!d.objectStoreNames.contains('emergencies')){
+        const s = d.createObjectStore('emergencies',{keyPath:'id',autoIncrement:true});
+        s.createIndex('date','date');
+      }
+      if(!d.objectStoreNames.contains('customerReturns')){
+        const s = d.createObjectStore('customerReturns',{keyPath:'id',autoIncrement:true});
+        s.createIndex('customerId','customerId'); s.createIndex('date','date');
+      }
+    };
+    req.onsuccess = (e)=>{ db=e.target.result; resolve(db); };
+    req.onerror = (e)=> reject(e);
+  });
+}
+function tx(store,mode='readonly'){ return db.transaction(store,mode).objectStore(store); }
+function dbGetAll(store){ return new Promise((res,rej)=>{ const r=tx(store).getAll(); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+function dbGet(store,key){ return new Promise((res,rej)=>{ const r=tx(store).get(key); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+function dbPut(store,val){ return new Promise((res,rej)=>{ const r=tx(store,'readwrite').put(val); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+function dbDelete(store,key){ return new Promise((res,rej)=>{ const r=tx(store,'readwrite').delete(key); r.onsuccess=()=>res(); r.onerror=()=>rej(r.error); }); }
+function dbClear(store){ return new Promise((res,rej)=>{ const r=tx(store,'readwrite').clear(); r.onsuccess=()=>res(); r.onerror=()=>rej(r.error); }); }
+
+/* ---------------------- أدوات عامة ---------------------- */
+const fmt = n => (Math.round((+n||0)*100)/100).toLocaleString('ar-EG');
+const todayISO = ()=> new Date().toISOString().slice(0,10);
+const daysBetween = (d)=> Math.ceil((new Date(d) - new Date(todayISO())) / 86400000);
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+function openModal(html){
+  document.getElementById('modalBox').innerHTML = html;
+  document.getElementById('modalBg').classList.add('active');
+}
+function closeModal(){ document.getElementById('modalBg').classList.remove('active'); }
+document.getElementById('modalBg').addEventListener('click', e=>{ if(e.target.id==='modalBg') closeModal(); });
+
+/* ---------------------- تسجيل الدخول (رمز PIN) + صلاحيات المستخدمين ---------------------- */
+let pinBuffer = '';
+let currentUser = null;
+const ROLE_LABELS = {admin:'مدير', pharmacist:'صيدلي', accountant:'محاسب', nurse:'ممرض'};
+const ROLE_NAV = {
+  admin: ['dashboard','clinic','medicines','sales','customers','suppliers','reports','settings'],
+  pharmacist: ['dashboard','clinic','medicines','sales','customers','suppliers','reports'],
+  accountant: ['dashboard','sales','customers','suppliers','reports','settings'],
+  nurse: ['dashboard','clinic'],
+};
+async function initAuth(){
+  const users = await dbGetAll('users');
+  if(!users.length){
+    const legacy = await dbGet('settings','pin');
+    await dbPut('users', {name:'المدير', role:'admin', pin: legacy?.value || '1234'});
+  }
+  renderKeypad();
+}
+function renderKeypad(){
+  const keys = ['1','2','3','4','5','6','7','8','9','⌫','0','✔'];
+  const kp = document.getElementById('keypad');
+  kp.innerHTML='';
+  keys.forEach(k=>{
+    const b=document.createElement('button');
+    b.textContent=k;
+    if(k==='⌫') b.className='key-action';
+    if(k==='✔') b.className='key-enter';
+    b.onclick=()=>handleKey(k==='✔'?'دخول':k);
+    kp.appendChild(b);
+  });
+  updateDots();
+}
+const PIN_MAX_LEN = 10;
+function updateDots(){
+  const dots = document.getElementById('pinDots');
+  dots.innerHTML='';
+  const count = Math.max(pinBuffer.length, 4);
+  for(let i=0;i<count;i++){
+    const d=document.createElement('div');
+    d.className='pin-dot'+(i<pinBuffer.length?' filled':'');
+    dots.appendChild(d);
+  }
+}
+async function handleKey(k){
+  const err = document.getElementById('loginErr');
+  if(k==='⌫'){ pinBuffer = pinBuffer.slice(0,-1); err.classList.remove('show'); err.textContent=''; updateDots(); return; }
+  if(k==='دخول'){
+    if(pinBuffer.length<4){ err.innerHTML='⚠️ الرمز يجب أن يكون 4 أرقام على الأقل'; err.classList.remove('show'); void err.offsetWidth; err.classList.add('show'); return; }
+    return tryLogin();
+  }
+  if(pinBuffer.length<PIN_MAX_LEN){ pinBuffer+=k; err.classList.remove('show'); err.textContent=''; updateDots(); }
+}
+/* =====================================================================
+   التحكم عن بُعد (قفل/تعطيل التطبيق في أي وقت)
+   ===================================================================== */
+// ضع هنا رابط ملف JSON عام تتحكم به (مثال: رابط "raw" من GitHub Gist).
+// محتوى الملف يجب أن يكون بالشكل: {"enabled": true, "message": ""}
+// اتركه فارغًا "" لتعطيل هذه الميزة كليًا.
+const REMOTE_CONTROL_URL = '';
+
+async function checkRemoteControl(){
+  if(!REMOTE_CONTROL_URL) return {enabled:true};
+  try{
+    const controller = new AbortController();
+    const timer = setTimeout(()=>controller.abort(), 4000);
+    const res = await fetch(REMOTE_CONTROL_URL+(REMOTE_CONTROL_URL.includes('?')?'&':'?')+'t='+Date.now(), {cache:'no-store', signal:controller.signal});
+    clearTimeout(timer);
+    if(!res.ok) return {enabled:true};
+    const data = await res.json();
+    return {enabled: data.enabled !== false, message: data.message || 'تم إيقاف التطبيق مؤقتًا من قبل الإدارة. يرجى التواصل للاستفسار.'};
+  }catch(e){
+    return {enabled:true}; // لا يوجد إنترنت أو تعذّر الفحص → يستمر التطبيق بالعمل (أولوية للعمل أوفلاين)
+  }
+}
+function showBlockScreen(message){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='none';
+  document.getElementById('blockMsg').textContent = message;
+  document.getElementById('blockScreen').style.display='flex';
+  document.getElementById('blockScreen').style.flexDirection='column';
+}
+
+async function tryLogin(){
+  const users = await dbGetAll('users');
+  const matched = users.find(u=>u.pin===pinBuffer);
+  const err = document.getElementById('loginErr');
+  const dotsWrap = document.getElementById('pinDots');
+  if(matched){
+    pinBuffer='';
+    const control = await checkRemoteControl();
+    if(!control.enabled){ showBlockScreen(control.message); return; }
+    currentUser = matched;
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='block';
+    err.classList.remove('show'); err.textContent='';
+    boot();
+  } else {
+    err.innerHTML = '⚠️ الرمز غير صحيح، حاول مرة أخرى';
+    err.classList.remove('show'); void err.offsetWidth; err.classList.add('show');
+    dotsWrap.classList.remove('shake'); void dotsWrap.offsetWidth; dotsWrap.classList.add('shake');
+    pinBuffer=''; updateDots();
+  }
+}
+document.getElementById('logoutBtn').addEventListener('click', ()=>{
+  currentUser = null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  pinBuffer=''; updateDots();
+  document.getElementById('loginErr').textContent='';
+});
+
+/* ---------------------- التنقل ---------------------- */
+const NAV = [
+  {id:'dashboard', label:'لوحة التحكم', icon:'📊'},
+  {id:'clinic', label:'العيادة', icon:'🩺'},
+  {id:'medicines', label:'الصيدلية', icon:'💊'},
+  {id:'sales', label:'فاتورة بيع', icon:'🧾'},
+  {id:'customers', label:'ديون العملاء', icon:'👥'},
+  {id:'suppliers', label:'الموردون', icon:'🚚'},
+  {id:'reports', label:'التقارير', icon:'📈'},
+  {id:'settings', label:'الإعدادات', icon:'⚙️'},
+];
+const TITLES = {
+  dashboard:['لوحة التحكم','نظرة عامة على العيادة والصيدلية'],
+  clinic:['العيادة','تسجيل المرضى والمواعيد والوصفات الطبية'],
+  medicines:['الصيدلية','إدارة الأدوية والمخزون'],
+  sales:['فاتورة بيع','بيع نقدي أو آجل للعملاء'],
+  customers:['ديون العملاء','متابعة الحسابات والدفعات'],
+  suppliers:['الموردون','المشتريات وديون الموردين'],
+  reports:['التقارير','تصدير وطباعة تقارير الأداء'],
+  settings:['الإعدادات','الأمان والنسخ الاحتياطي'],
+};
+function renderNav(){
+  const nl = document.getElementById('navlist');
+  nl.innerHTML='';
+  const allowed = currentUser ? (ROLE_NAV[currentUser.role]||[]) : [];
+  NAV.filter(n=>allowed.includes(n.id)).forEach(n=>{
+    const b=document.createElement('button');
+    b.className='navitem'+(n.id===currentView?' active':'');
+    b.innerHTML = `<span class="ic">${n.icon}</span>${n.label}`;
+    b.onclick=()=>goTo(n.id);
+    nl.appendChild(b);
+  });
+}
+let currentView='dashboard';
+function goTo(id){
+  const allowed = currentUser ? (ROLE_NAV[currentUser.role]||[]) : [];
+  if(!allowed.includes(id)) id = allowed[0] || 'dashboard';
+  currentView=id;
+  document.getElementById('topTitle').textContent = TITLES[id][0];
+  document.getElementById('topSub').textContent = TITLES[id][1];
+  renderNav();
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  const v = document.getElementById('view-'+id);
+  if(v) v.classList.add('active');
+  RENDERERS[id]();
+}
+
+/* ---------------------- تهيئة الواجهات ---------------------- */
+function ensureViews(){
+  const wrap = document.getElementById('views');
+  wrap.innerHTML = NAV.map(n=>`<div class="view" id="view-${n.id}"></div>`).join('');
+}
+
+const RENDERERS = {
+  dashboard: renderDashboard,
+  clinic: renderClinic,
+  medicines: renderMedicines,
+  sales: renderSales,
+  customers: renderCustomers,
+  suppliers: renderSuppliers,
+  reports: renderReports,
+  settings: renderSettings,
+};
+
+async function boot(){
+  document.getElementById('todayPill').textContent = new Date().toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  if(currentUser){
+    const badge = document.getElementById('userBadge');
+    badge.textContent = `👤 ${currentUser.name} — ${ROLE_LABELS[currentUser.role]||''}`;
+    badge.style.display='inline-block';
+  }
+  ensureViews();
+  renderNav();
+  document.getElementById('bellBtn').onclick = openDebtorsPanel;
+  await refreshBell();
+  setupGlobalSearch();
+  goTo('dashboard');
+  if(REMOTE_CONTROL_URL && !window.__rcInterval){
+    window.__rcInterval = setInterval(async ()=>{
+      const c = await checkRemoteControl();
+      if(!c.enabled) showBlockScreen(c.message);
+    }, 5*60*1000);
+  }
+}
+async function refreshBell(){
+  const [customers, sales, payments, customerReturns] = await Promise.all([dbGetAll('customers'),dbGetAll('sales'),dbGetAll('payments'),dbGetAll('customerReturns')]);
+  const count = customers.filter(c=> calcBalance(c.id, sales, payments, customerReturns) > 0).length;
+  const badge = document.getElementById('bellBadge');
+  if(count>0){ badge.style.display='flex'; badge.textContent = count>99?'99+':count; }
+  else badge.style.display='none';
+}
+async function openDebtorsPanel(){
+  const [customers, sales, payments, customerReturns] = await Promise.all([dbGetAll('customers'),dbGetAll('sales'),dbGetAll('payments'),dbGetAll('customerReturns')]);
+  const debtors = customers.map(c=>({c,bal:calcBalance(c.id,sales,payments,customerReturns)})).filter(x=>x.bal>0).sort((a,b)=>b.bal-a.bal);
+  openModal(`
+    <h3>🔔 تنبيهات الديون المستحقة</h3>
+    ${debtors.length ? `<div style="max-height:340px;overflow-y:auto;">${debtors.map(d=>`
+      <div class="cart-row">
+        <div class="name">${d.c.name}<div class="muted" style="font-weight:400;font-size:11.5px;">${d.c.phone||'—'}</div></div>
+        <div class="num-mono" style="color:var(--red-600);font-weight:800;">${fmt(d.bal)} ر.ي</div>
+        <button class="btn btn-sm btn-gold" onclick="closeModal();openReminderModal(${d.c.id})">🔔 تذكير</button>
+      </div>`).join('')}</div>` : `<div class="empty"><div class="ic">✅</div>لا توجد ديون مستحقة حاليًا</div>`}
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">إغلاق</button></div>
+  `);
+}
+
+/* =====================================================================
+   البحث السريع الشامل (الشريط العلوي)
+   ===================================================================== */
+function setupGlobalSearch(){
+  const input = document.getElementById('globalSearch');
+  const resultsBox = document.getElementById('globalSearchResults');
+  let debounceTimer;
+  input.oninput = ()=>{
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(()=>runGlobalSearch(input.value.trim()), 200);
+  };
+  input.onfocus = ()=>{ if(input.value.trim()) runGlobalSearch(input.value.trim()); };
+  document.addEventListener('click', e=>{
+    if(!e.target.closest('#globalSearchResults') && e.target.id!=='globalSearch'){
+      resultsBox.style.display='none';
+    }
+  });
+}
+async function runGlobalSearch(q){
+  const resultsBox = document.getElementById('globalSearchResults');
+  if(!q){ resultsBox.style.display='none'; return; }
+  const allowed = currentUser ? (ROLE_NAV[currentUser.role]||[]) : [];
+  const sections = [];
+  if(allowed.includes('medicines')){
+    const meds = await dbGetAll('meds');
+    const matches = meds.filter(m=>m.name.includes(q)||(m.barcode||'').includes(q)).slice(0,4);
+    if(matches.length) sections.push({title:'💊 الأدوية', items:matches.map(m=>({label:m.name, sub:`الكمية: ${m.qty} — ${fmt(m.salePrice)} ر.ي`, action:()=>{goTo('medicines'); medSearchQuery=m.name; renderMedicines();}}))});
+  }
+  if(allowed.includes('customers')){
+    const customers = await dbGetAll('customers');
+    const matches = customers.filter(c=>c.name.includes(q)||(c.phone||'').includes(q)).slice(0,4);
+    if(matches.length) sections.push({title:'👥 العملاء', items:matches.map(c=>({label:c.name, sub:c.phone||'', action:()=>{goTo('customers'); customersMainTab='list'; openStatement(c.id);}}))});
+  }
+  if(allowed.includes('suppliers')){
+    const suppliers = await dbGetAll('suppliers');
+    const matches = suppliers.filter(s=>s.name.includes(q)||(s.phone||'').includes(q)).slice(0,4);
+    if(matches.length) sections.push({title:'🚚 الموردون', items:matches.map(s=>({label:s.name, sub:s.phone||'', action:()=>{goTo('suppliers'); openSupplierStatement(s.id);}}))});
+  }
+  if(allowed.includes('clinic')){
+    const patients = await dbGetAll('patients');
+    const matches = patients.filter(p=>p.name.includes(q)||(p.phone||'').includes(q)).slice(0,4);
+    if(matches.length) sections.push({title:'👤 المرضى', items:matches.map(p=>({label:p.name, sub:p.phone||'', action:()=>{goTo('clinic'); clinicTab='patients'; openPatientHistory(p.id);}}))});
+  }
+  if(allowed.includes('sales')){
+    const sales = await dbGetAll('sales');
+    const matches = sales.filter(s=> String(s.invoiceNo||s.id).includes(q) || s.customerName.includes(q)).slice(0,4);
+    if(matches.length) sections.push({title:'🧾 الفواتير', items:matches.map(s=>({label:`فاتورة #${s.invoiceNo||s.id} — ${s.customerName}`, sub:`${fmt(s.total)} ر.ي`, action:()=>{goTo('sales'); salesSubTab='history'; viewInvoice(s.id);}}))});
+  }
+
+  if(!sections.length){ resultsBox.innerHTML = `<div class="empty" style="padding:16px;font-size:13px;">لا توجد نتائج مطابقة</div>`; resultsBox.style.display='block'; return; }
+  resultsBox.innerHTML = sections.map((sec,si)=>`
+    <div style="padding:8px 12px;font-size:11px;font-weight:800;color:var(--ink-600);background:var(--sand-100);">${sec.title}</div>
+    ${sec.items.map((it,idx)=>`<div class="gsr-item" data-sec="${si}" data-idx="${idx}" style="padding:10px 14px;border-bottom:1px solid var(--sand-200);cursor:pointer;">
+      <div style="font-weight:700;font-size:13.5px;">${it.label}</div>
+      <div class="muted" style="font-size:11.5px;">${it.sub}</div>
+    </div>`).join('')}
+  `).join('');
+  resultsBox.style.display='block';
+  resultsBox.querySelectorAll('.gsr-item').forEach(el=>{
+    el.onclick = ()=>{
+      const sec = sections[+el.dataset.sec];
+      const item = sec.items[+el.dataset.idx];
+      item.action();
+      resultsBox.style.display='none';
+      document.getElementById('globalSearch').value='';
+    };
+  });
+}
+
+/* =====================================================================
+   لوحة التحكم
+   ===================================================================== */
+async function renderDashboard(){
+  const [meds, customers, sales, payments, appts, suppliers, purchases, supplierPayments, supplierReturns, customerReturns] = await Promise.all([
+    dbGetAll('meds'),dbGetAll('customers'),dbGetAll('sales'),dbGetAll('payments'),dbGetAll('appointments'),
+    dbGetAll('suppliers'),dbGetAll('purchases'),dbGetAll('supplierPayments'),dbGetAll('supplierReturns'),dbGetAll('customerReturns')
+  ]);
+  const lowStock = meds.filter(m=> (+m.qty) <= (+m.minQty||10));
+  const expiring = meds.filter(m=> m.expiryDate && daysBetween(m.expiryDate) <= 60);
+  const todaySales = sales.filter(s=> s.date.slice(0,10)===todayISO());
+  const todayTotal = todaySales.reduce((a,s)=>a+(+s.total),0);
+  const monthKey = todayISO().slice(0,7);
+  const monthSales = sales.filter(s=> s.date.slice(0,7)===monthKey);
+  const monthTotal = monthSales.reduce((a,s)=>a+(+s.total),0);
+  const medByKey = {}; meds.forEach(m=>{ medByKey[m.id]=m; });
+  const profitOf = (list)=> list.reduce((sum,s)=>{
+    const cost = s.items.reduce((a,it)=>{ const m = it.medId?medByKey[it.medId]:meds.find(x=>x.name===it.name); return a + (it.qty*(m?+m.purchasePrice:0)); },0);
+    return sum + (s.total - cost);
+  },0);
+  const todayProfit = profitOf(todaySales);
+  const monthProfit = profitOf(monthSales);
+  const inventoryValue = meds.reduce((a,m)=>a+(+m.qty*+m.purchasePrice),0);
+  const balances = customers.map(c=>({c,bal:calcBalance(c.id,sales,payments,customerReturns)}));
+  const totalDebt = balances.reduce((a,b)=> a + Math.max(0,b.bal),0);
+  const topDebts = balances.filter(b=>b.bal>0).sort((a,b)=>b.bal-a.bal).slice(0,5);
+  const supplierDebt = suppliers.reduce((a,s)=>a+Math.max(0,calcSupplierBalance(s.id,purchases,supplierPayments,supplierReturns)),0);
+  const todayAppts = appts.filter(a=> a.date.slice(0,10)===todayISO() && a.status!=='cancelled').sort((a,b)=>new Date(a.date)-new Date(b.date));
+
+  const last7 = [];
+  for(let i=6;i>=0;i--){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const key = d.toISOString().slice(0,10);
+    const dayTotal = sales.filter(s=>s.date.slice(0,10)===key).reduce((a,s)=>a+(+s.total),0);
+    last7.push({label:d.toLocaleDateString('ar-EG',{weekday:'short'}), key, total:dayTotal});
+  }
+  const maxDay = Math.max(1, ...last7.map(d=>d.total));
+
+  const el = document.getElementById('view-dashboard');
+  el.innerHTML = `
+    <div class="kpi-row">
+      <div class="kpi"><div class="half a"><div class="num">${meds.length}</div><div class="lbl">صنف دواء</div></div><div class="half b"><div class="lbl2">إجمالي الأصناف</div><div class="num2">في المخزون</div></div></div>
+      <div class="kpi warn"><div class="half a"><div class="num">${lowStock.length}</div><div class="lbl">تنبيه نقص</div></div><div class="half b"><div class="lbl2">أدوية تحت الحد الأدنى</div><div class="num2">تحتاج توريد</div></div></div>
+      <div class="kpi danger"><div class="half a"><div class="num">${expiring.length}</div><div class="lbl">قرب الانتهاء</div></div><div class="half b"><div class="lbl2">خلال ٦٠ يومًا أو منتهية</div><div class="num2">راجع الصلاحية</div></div></div>
+      <div class="kpi"><div class="half a"><div class="num">${customers.length}</div><div class="lbl">عملاء</div></div><div class="half b"><div class="lbl2">مسجّلون في النظام</div><div class="num2">إجمالي العملاء</div></div></div>
+      <div class="kpi"><div class="half a"><div class="num">${todayAppts.length}</div><div class="lbl">مواعيد اليوم</div></div><div class="half b"><div class="lbl2">في العيادة</div><div class="num2">جدول اليوم</div></div></div>
+    </div>
+
+    <div class="card-head" style="margin-bottom:8px;"><h2 style="font-size:14px;color:var(--ink-600);">💰 المؤشرات المالية</h2></div>
+    <div class="kpi-row">
+      <div class="kpi good"><div class="half a"><div class="num">${fmt(todayTotal)}</div><div class="lbl">مبيعات اليوم</div></div><div class="half b"><div class="lbl2">${todaySales.length} فاتورة</div><div class="num2">أرباح: ${fmt(todayProfit)} ر.ي</div></div></div>
+      <div class="kpi good"><div class="half a"><div class="num">${fmt(monthTotal)}</div><div class="lbl">مبيعات الشهر</div></div><div class="half b"><div class="lbl2">${monthSales.length} فاتورة</div><div class="num2">أرباح: ${fmt(monthProfit)} ر.ي</div></div></div>
+      <div class="kpi"><div class="half a"><div class="num">${fmt(inventoryValue)}</div><div class="lbl">قيمة المخزون</div></div><div class="half b"><div class="lbl2">بسعر الشراء</div><div class="num2">رأس مال قائم</div></div></div>
+      <div class="kpi danger"><div class="half a"><div class="num">${fmt(totalDebt)}</div><div class="lbl">ديون العملاء</div></div><div class="half b"><div class="lbl2">مستحق لنا</div><div class="num2">${balances.filter(b=>b.bal>0).length} عميل مدين</div></div></div>
+      <div class="kpi warn"><div class="half a"><div class="num">${fmt(supplierDebt)}</div><div class="lbl">ديون الموردين</div></div><div class="half b"><div class="lbl2">مستحق علينا</div><div class="num2">${suppliers.length} مورد</div></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>📊 مبيعات آخر 7 أيام</h2><span class="hint">إجمالي: ${fmt(last7.reduce((a,d)=>a+d.total,0))} ر.ي</span></div>
+      <div style="display:flex;align-items:flex-end;gap:10px;height:140px;padding:0 6px;">
+        ${last7.map(d=>`
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;">
+            <div class="muted" style="font-size:10.5px;margin-bottom:4px;">${d.total>0?fmt(d.total):''}</div>
+            <div style="width:100%;max-width:34px;background:${d.key===todayISO()?'var(--gold-500)':'var(--teal-500)'};border-radius:8px 8px 3px 3px;height:${Math.max(4,(d.total/maxDay)*100)}%;transition:height .3s;"></div>
+            <div class="muted" style="font-size:11px;margin-top:6px;font-weight:700;">${d.label}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>🩺 مواعيد اليوم</h2><span class="hint">${new Date().toLocaleDateString('ar-EG')}</span></div>
+      ${todayAppts.length ? `<table><thead><tr><th>الوقت</th><th>المريض</th><th>السبب</th><th>الحالة</th></tr></thead><tbody>
+        ${todayAppts.map(a=>`<tr><td class="num-mono">${new Date(a.date).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</td><td>${a.patientName}</td><td class="muted">${a.reason||'—'}</td><td>${apptStatusTag(a.status)}</td></tr>`).join('')}
+      </tbody></table>` : `<div class="empty"><div class="ic">🗓️</div>لا توجد مواعيد اليوم</div>`}
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>⚠️ تنبيهات المخزون</h2><span class="hint">أدوية ناقصة أو قريبة من الانتهاء</span></div>
+      ${renderAlertsTable(lowStock, expiring)}
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>👥 أعلى الديون المستحقة</h2><span class="hint">أكبر ٥ عملاء دينًا</span></div>
+      ${topDebts.length ? `<table><thead><tr><th>العميل</th><th>الهاتف</th><th>الدين المستحق</th><th></th></tr></thead><tbody>
+        ${topDebts.map(b=>`<tr><td>${b.c.name}</td><td class="num-mono">${b.c.phone||'—'}</td><td class="num-mono tag-red" style="padding:3px 10px;border-radius:99px;">${fmt(b.bal)} ر.ي</td><td><button class="btn btn-sm btn-gold" onclick="openReminderModal(${b.c.id})">🔔 تذكير</button></td></tr>`).join('')}
+      </tbody></table>` : `<div class="empty"><div class="ic">✅</div>لا توجد ديون مستحقة حاليًا</div>`}
+    </div>
+  `;
+}
+function apptStatusTag(status){
+  if(status==='done') return `<span class="tag tag-green">تم الكشف</span>`;
+  if(status==='cancelled') return `<span class="tag tag-red">ملغى</span>`;
+  return `<span class="tag tag-gold">مجدول</span>`;
+}
+function renderAlertsTable(lowStock, expiring){
+  const rows = [];
+  lowStock.forEach(m=> rows.push({name:m.name, note:`الكمية: ${m.qty}`, tag:'tag-gold', tagText:'نقص مخزون'}));
+  expiring.forEach(m=>{
+    const d = daysBetween(m.expiryDate);
+    rows.push({name:m.name, note: d<0 ? `منتهية منذ ${Math.abs(d)} يوم` : `تنتهي خلال ${d} يوم`, tag: d<0?'tag-red':'tag-gold', tagText: d<0?'منتهية':'قرب الانتهاء'});
+  });
+  if(!rows.length) return `<div class="empty"><div class="ic">✅</div>لا توجد تنبيهات حاليًا</div>`;
+  return `<table><thead><tr><th>الدواء</th><th>التفاصيل</th><th>الحالة</th></tr></thead><tbody>
+    ${rows.slice(0,8).map(r=>`<tr><td>${r.name}</td><td class="muted">${r.note}</td><td><span class="tag ${r.tag}">${r.tagText}</span></td></tr>`).join('')}
+  </tbody></table>`;
+}
+
+/* =====================================================================
+   العيادة — المرضى، المواعيد، الوصفات والزيارات
+   ===================================================================== */
+let clinicTab = 'patients';
+let clinicSearchQuery = '';
+let apptDateFilter = todayISO();
+let visitPatientFilter = '';
+
+async function renderClinic(){
+  const el = document.getElementById('view-clinic');
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${[['patients','👤 المرضى'],['appointments','🗓️ المواعيد'],['visits','📋 الزيارات والوصفات'],['emergency','🚑 سجل الطوارئ']].map(([t,l])=>
+            `<button class="btn btn-sm ${clinicTab===t?'btn-primary':'btn-ghost'}" onclick="switchClinicTab('${t}')">${l}</button>`).join('')}
+        </div>
+      </div>
+      <div id="clinicBody"></div>
+    </div>
+  `;
+  await renderClinicBody();
+}
+function switchClinicTab(t){ clinicTab=t; clinicSearchQuery=''; renderClinicBody(); }
+
+async function renderClinicBody(){
+  const body = document.getElementById('clinicBody');
+  if(clinicTab==='patients') return renderPatientsTab(body);
+  if(clinicTab==='appointments') return renderAppointmentsTab(body);
+  if(clinicTab==='visits') return renderVisitsTab(body);
+  if(clinicTab==='emergency') return renderEmergencyTab(body);
+}
+
+/* ---------- المرضى ---------- */
+async function renderPatientsTab(body){
+  const patients = await dbGetAll('patients');
+  const filtered = patients.filter(p=> !clinicSearchQuery || p.name.includes(clinicSearchQuery) || (p.phone||'').includes(clinicSearchQuery))
+                            .sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+  body.innerHTML = `
+    <div class="card-head">
+      <div class="search-box" style="max-width:260px;"><span class="ic">🔎</span><input id="clinicSearch" placeholder="ابحث بالاسم أو الهاتف..." value="${clinicSearchQuery}"></div>
+      <button class="btn btn-primary" onclick="openModal(patientFormHTML())">＋ تسجيل مريض</button>
+    </div>
+    ${filtered.length ? `<table><thead><tr><th>الاسم</th><th>الهاتف</th><th>العمر</th><th>الجنس</th><th></th></tr></thead><tbody>
+      ${filtered.map(p=>`<tr>
+        <td><b>${p.name}</b></td>
+        <td class="muted num-mono">${p.phone||'—'}</td>
+        <td class="num-mono">${p.age||'—'}</td>
+        <td class="muted">${p.gender||'—'}</td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-sm btn-ghost" onclick="openPatientHistory(${p.id})">السجل الطبي</button>
+          <button class="btn btn-sm btn-gold" onclick="quickAppointment(${p.id})">حجز موعد</button>
+          <button class="btn btn-sm btn-ghost" onclick="editPatient(${p.id})">تعديل</button>
+          <button class="btn btn-sm btn-danger" onclick="deletePatient(${p.id})">حذف</button>
+        </td>
+      </tr>`).join('')}
+    </tbody></table>` : `<div class="empty"><div class="ic">👤</div>لا يوجد مرضى مسجلون بعد</div>`}
+  `;
+  document.getElementById('clinicSearch').oninput = e=>{ clinicSearchQuery=e.target.value; renderPatientsTab(body); };
+}
+function patientFormHTML(p){
+  return `
+    <h3>${p?'تعديل بيانات مريض':'تسجيل مريض جديد'}</h3>
+    <div class="form-grid">
+      <div class="field" style="grid-column:1/-1;"><label>الاسم الكامل *</label><input id="f_pname" value="${p?.name||''}"></div>
+      <div class="field"><label>رقم الهاتف</label><input id="f_pphone" value="${p?.phone||''}"></div>
+      <div class="field"><label>العمر</label><input id="f_page" type="number" value="${p?.age||''}"></div>
+      <div class="field"><label>الجنس</label>
+        <select id="f_pgender">
+          <option value="ذكر" ${p?.gender==='ذكر'?'selected':''}>ذكر</option>
+          <option value="أنثى" ${p?.gender==='أنثى'?'selected':''}>أنثى</option>
+        </select>
+      </div>
+      <div class="field" style="grid-column:1/-1;"><label>العنوان</label><input id="f_paddr" value="${p?.address||''}"></div>
+      <div class="field" style="grid-column:1/-1;"><label>ملاحظات (حساسية، أمراض مزمنة...)</label><textarea id="f_pnotes" rows="2">${p?.notes||''}</textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
+      <button class="btn btn-primary" onclick="savePatient(${p?.id||'null'})">حفظ</button>
+    </div>`;
+}
+async function savePatient(id){
+  const name = document.getElementById('f_pname').value.trim();
+  if(!name){ showToast('⚠️ اسم المريض مطلوب'); return; }
+  const obj = {
+    name,
+    phone: document.getElementById('f_pphone').value.trim(),
+    age: document.getElementById('f_page').value,
+    gender: document.getElementById('f_pgender').value,
+    address: document.getElementById('f_paddr').value.trim(),
+    notes: document.getElementById('f_pnotes').value.trim(),
+  };
+  if(id) obj.id=id;
+  await dbPut('patients', obj);
+  closeModal(); showToast('✅ تم حفظ بيانات المريض');
+  renderClinicBody();
+}
+async function editPatient(id){
+  const p = await dbGet('patients', id);
+  openModal(patientFormHTML(p));
+}
+async function deletePatient(id){
+  if(!confirm('حذف هذا المريض؟ (لن يتم حذف زياراته أو مواعيده السابقة)')) return;
+  await dbDelete('patients', id);
+  showToast('🗑️ تم الحذف'); renderClinicBody();
+}
+async function quickAppointment(patientId){
+  const p = await dbGet('patients', patientId);
+  openAppointmentModal(null, p);
+}
+async function openPatientHistory(patientId){
+  const [p, visits, appts] = await Promise.all([dbGet('patients',patientId), dbGetAll('visits'), dbGetAll('appointments')]);
+  const pVisits = visits.filter(v=>v.patientId===patientId).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const pAppts = appts.filter(a=>a.patientId===patientId).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5);
+  openModal(`
+    <h3>السجل الطبي — ${p.name}</h3>
+    <div class="muted" style="font-size:12.5px;margin-bottom:12px;">${p.phone||''} ${p.age?'— '+p.age+' سنة':''} ${p.gender?'— '+p.gender:''}</div>
+    ${p.notes?`<div class="tag tag-gold" style="display:block;padding:8px 12px;border-radius:10px;margin-bottom:12px;">ملاحظات: ${p.notes}</div>`:''}
+    <h4 style="margin:10px 0 6px;font-size:13.5px;">آخر الزيارات</h4>
+    <div style="max-height:220px;overflow-y:auto;">
+      ${pVisits.length ? pVisits.map(v=>`
+        <div style="padding:9px 0;border-bottom:1px solid var(--sand-200);">
+          <div style="display:flex;justify-content:space-between;"><b style="font-size:13px;">${new Date(v.date).toLocaleDateString('ar-EG')}</b>
+            <button class="btn btn-sm btn-ghost" onclick="printPrescription(${v.id})">🖨 الوصفة</button></div>
+          <div class="muted" style="font-size:12.5px;">${v.diagnosis||'—'}</div>
+        </div>`).join('') : `<div class="empty" style="padding:16px;">لا توجد زيارات مسجلة</div>`}
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">إغلاق</button>
+      <button class="btn btn-primary" onclick="openVisitModal(null, ${p.id})">＋ تسجيل زيارة جديدة</button>
+    </div>
+  `);
+}
+
+/* ---------- المواعيد ---------- */
+async function renderAppointmentsTab(body){
+  const [appts, patients] = await Promise.all([dbGetAll('appointments'), dbGetAll('patients')]);
+  const filtered = appts.filter(a=> !apptDateFilter || a.date.slice(0,10)===apptDateFilter)
+                         .sort((a,b)=>new Date(a.date)-new Date(b.date));
+  body.innerHTML = `
+    <div class="card-head">
+      <div class="field" style="max-width:190px;margin-bottom:0;"><input id="apptDate" type="date" value="${apptDateFilter}"></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-sm btn-ghost" onclick="clearApptFilter()">عرض الكل</button>
+        <button class="btn btn-primary" onclick="openAppointmentModal()">＋ حجز موعد</button>
+      </div>
+    </div>
+    ${filtered.length ? `<table><thead><tr><th>التاريخ والوقت</th><th>المريض</th><th>السبب</th><th>الحالة</th><th></th></tr></thead><tbody>
+      ${filtered.map(a=>`<tr>
+        <td class="num-mono">${new Date(a.date).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'})}</td>
+        <td><b>${a.patientName}</b></td>
+        <td class="muted">${a.reason||'—'}</td>
+        <td>${apptStatusTag(a.status)}</td>
+        <td style="white-space:nowrap;">
+          ${a.status==='scheduled'?`<button class="btn btn-sm btn-gold" onclick="setApptStatus(${a.id},'done')">تم الكشف</button>
+          <button class="btn btn-sm btn-danger" onclick="setApptStatus(${a.id},'cancelled')">إلغاء</button>`:''}
+          <button class="btn btn-sm btn-ghost" onclick="editAppointment(${a.id})">تعديل</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteAppointment(${a.id})">حذف</button>
+        </td>
+      </tr>`).join('')}
+    </tbody></table>` : `<div class="empty"><div class="ic">🗓️</div>لا توجد مواعيد ضمن هذا التاريخ</div>`}
+  `;
+  document.getElementById('apptDate').onchange = e=>{ apptDateFilter=e.target.value; renderAppointmentsTab(body); };
+}
+function clearApptFilter(){ apptDateFilter=''; renderClinicBody(); }
+function appointmentFormHTML(a){
+  return `
+    <h3>${a?'تعديل موعد':'حجز موعد جديد'}</h3>
+    <div class="form-grid" id="apptPatientWrap"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveAppointment(${a?.id||'null'})">حفظ</button>
+    </div>
+  `;
+}
+function openAppointmentModal(a, presetPatient){
+  openModal(appointmentFormHTML(a));
+  __fillApptForm(a, presetPatient);
+}
+async function __fillApptForm(a, presetPatient){
+  const patients = await dbGetAll('patients');
+  const wrap = document.getElementById('apptPatientWrap');
+  wrap.innerHTML = `
+    <div class="field" style="grid-column:1/-1;"><label>المريض *</label>
+      <select id="f_appt_patient">
+        <option value="">اختر مريضًا...</option>
+        ${patients.map(p=>`<option value="${p.id}" ${((presetPatient&&presetPatient.id===p.id)||a?.patientId===p.id)?'selected':''}>${p.name} — ${p.phone||''}</option>`).join('')}
+      </select>
+    </div>
+    <div class="field"><label>التاريخ *</label><input id="f_appt_date" type="date" value="${a?a.date.slice(0,10):todayISO()}"></div>
+    <div class="field"><label>الوقت *</label><input id="f_appt_time" type="time" value="${a?new Date(a.date).toTimeString().slice(0,5):'09:00'}"></div>
+    <div class="field" style="grid-column:1/-1;"><label>سبب الزيارة</label><input id="f_appt_reason" value="${a?.reason||''}"></div>
+  `;
+}
+async function saveAppointment(id){
+  const patientId = +document.getElementById('f_appt_patient').value;
+  if(!patientId){ showToast('⚠️ اختر مريضًا'); return; }
+  const date = document.getElementById('f_appt_date').value;
+  const time = document.getElementById('f_appt_time').value;
+  if(!date || !time){ showToast('⚠️ حدد التاريخ والوقت'); return; }
+  const p = await dbGet('patients', patientId);
+  const obj = {
+    patientId, patientName: p.name,
+    date: new Date(date+'T'+time).toISOString(),
+    reason: document.getElementById('f_appt_reason').value.trim(),
+    status: 'scheduled'
+  };
+  if(id) obj.id=id;
+  await dbPut('appointments', obj);
+  closeModal(); showToast('✅ تم حجز الموعد');
+  renderClinicBody();
+}
+async function setApptStatus(id, status){
+  const a = await dbGet('appointments', id);
+  a.status = status;
+  await dbPut('appointments', a);
+  showToast(status==='done' ? '✅ تم تحديد الكشف كمكتمل' : '🚫 تم إلغاء الموعد');
+  renderClinicBody();
+}
+async function editAppointment(id){
+  const a = await dbGet('appointments', id);
+  openAppointmentModal(a);
+}
+async function deleteAppointment(id){
+  if(!confirm('حذف هذا الموعد؟')) return;
+  await dbDelete('appointments', id);
+  showToast('🗑️ تم حذف الموعد'); renderClinicBody();
+}
+
+/* ---------- الزيارات والوصفات ---------- */
+async function renderVisitsTab(body){
+  const [visits, patients] = await Promise.all([dbGetAll('visits'), dbGetAll('patients')]);
+  const filtered = visits.filter(v=> !visitPatientFilter || v.patientId===+visitPatientFilter)
+                          .sort((a,b)=>new Date(b.date)-new Date(a.date));
+  body.innerHTML = `
+    <div class="card-head">
+      <div class="field" style="max-width:240px;margin-bottom:0;">
+        <select id="visitPatientSel">
+          <option value="">كل المرضى</option>
+          ${patients.map(p=>`<option value="${p.id}" ${visitPatientFilter==p.id?'selected':''}>${p.name}</option>`).join('')}
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="openVisitModal()">＋ تسجيل زيارة</button>
+    </div>
+    ${filtered.length ? `<table><thead><tr><th>التاريخ</th><th>المريض</th><th>التشخيص</th><th></th></tr></thead><tbody>
+      ${filtered.map(v=>`<tr>
+        <td class="muted num-mono">${new Date(v.date).toLocaleDateString('ar-EG')}</td>
+        <td><b>${v.patientName}</b></td>
+        <td class="muted">${(v.diagnosis||'—').slice(0,40)}</td>
+        <td style="white-space:nowrap;"><button class="btn btn-sm btn-ghost" onclick="viewVisit(${v.id})">عرض</button>
+        <button class="btn btn-sm btn-ghost" onclick="printPrescription(${v.id})">🖨 الوصفة</button>
+        <button class="btn btn-sm btn-ghost" onclick="editVisit(${v.id})">تعديل</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteVisit(${v.id})">حذف</button></td>
+      </tr>`).join('')}
+    </tbody></table>` : `<div class="empty"><div class="ic">📋</div>لا توجد زيارات مسجلة</div>`}
+  `;
+  document.getElementById('visitPatientSel').onchange = e=>{ visitPatientFilter=e.target.value; renderVisitsTab(body); };
+}
+function visitFormHTML(v){
+  return `
+    <h3>${v?'تعديل زيارة':'تسجيل زيارة جديدة'}</h3>
+    <div class="form-grid" id="visitPatientWrap"></div>
+    <div class="form-grid" style="margin-top:10px;">
+      <div class="field" style="grid-column:1/-1;"><label>التشخيص</label><input id="f_v_diag" value="${v?.diagnosis||''}"></div>
+      <div class="field" style="grid-column:1/-1;"><label>الوصفة الطبية (الأدوية والجرعات)</label><textarea id="f_v_rx" rows="4" placeholder="مثال: باراسيتامول 500mg — قرص كل 8 ساعات لمدة 5 أيام">${v?.prescriptionText||''}</textarea></div>
+      <div class="field" style="grid-column:1/-1;"><label>ملاحظات إضافية</label><textarea id="f_v_notes" rows="2">${v?.notes||''}</textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveVisit(${v?.id||'null'})">حفظ الزيارة</button>
+    </div>
+  `;
+}
+function openVisitModal(v, presetId){
+  openModal(visitFormHTML(v));
+  __fillVisitForm(v, presetId);
+}
+async function __fillVisitForm(v, presetId){
+  const patients = await dbGetAll('patients');
+  const wrap = document.getElementById('visitPatientWrap');
+  const selId = v?.patientId || presetId;
+  wrap.innerHTML = `
+    <div class="field" style="grid-column:1/-1;"><label>المريض *</label>
+      <select id="f_v_patient">
+        <option value="">اختر مريضًا...</option>
+        ${patients.map(p=>`<option value="${p.id}" ${selId===p.id?'selected':''}>${p.name}</option>`).join('')}
+      </select>
+    </div>`;
+}
+async function saveVisit(id){
+  const patientId = +document.getElementById('f_v_patient').value;
+  if(!patientId){ showToast('⚠️ اختر مريضًا'); return; }
+  const p = await dbGet('patients', patientId);
+  const obj = {
+    patientId, patientName: p.name,
+    date: new Date().toISOString(),
+    diagnosis: document.getElementById('f_v_diag').value.trim(),
+    prescriptionText: document.getElementById('f_v_rx').value.trim(),
+    notes: document.getElementById('f_v_notes').value.trim(),
+  };
+  if(id) obj.id=id;
+  await dbPut('visits', obj);
+  closeModal(); showToast('✅ تم تسجيل الزيارة');
+  renderClinicBody();
+}
+async function editVisit(id){
+  const v = await dbGet('visits', id);
+  openVisitModal(v);
+}
+async function deleteVisit(id){
+  if(!confirm('حذف هذه الزيارة؟')) return;
+  await dbDelete('visits', id);
+  showToast('🗑️ تم حذف الزيارة'); renderClinicBody();
+}
+async function viewVisit(id){
+  const v = await dbGet('visits', id);
+  openModal(`
+    <h3>زيارة ${v.patientName}</h3>
+    <div class="muted" style="font-size:12.5px;margin-bottom:10px;">${new Date(v.date).toLocaleString('ar-EG')}</div>
+    <div style="margin-bottom:10px;"><b>التشخيص:</b> ${v.diagnosis||'—'}</div>
+    <div style="margin-bottom:10px;"><b>الوصفة:</b><br><div class="muted" style="white-space:pre-wrap;">${v.prescriptionText||'—'}</div></div>
+    ${v.notes?`<div><b>ملاحظات:</b> ${v.notes}</div>`:''}
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">إغلاق</button>
+      <button class="btn btn-gold" onclick="printPrescription(${v.id})">🖨 طباعة الوصفة</button>
+    </div>
+  `);
+}
+async function printPrescription(visitId){
+  const v = await dbGet('visits', visitId);
+  document.getElementById('print-area').innerHTML = `
+    <div style="font-family:Tajawal,sans-serif;direction:rtl;">
+      <h2 style="margin-bottom:2px;">🏥 عيادة غزة — وصفة طبية</h2>
+      <div style="color:#555;font-size:13px;margin-bottom:14px;">د. عبد الحميد كعيبة — التاريخ: ${new Date(v.date).toLocaleDateString('ar-EG')}</div>
+      <div style="margin-bottom:10px;"><b>اسم المريض:</b> ${v.patientName}</div>
+      <div style="margin-bottom:10px;"><b>التشخيص:</b> ${v.diagnosis||'—'}</div>
+      <div style="border:1.5px solid #333;border-radius:10px;padding:14px;white-space:pre-wrap;min-height:120px;">${v.prescriptionText||'—'}</div>
+      ${v.notes?`<div style="margin-top:12px;"><b>ملاحظات:</b> ${v.notes}</div>`:''}
+    </div>`;
+  setTimeout(()=>window.print(), 200);
+}
+
+/* ---------- سجل الطوارئ ---------- */
+let emergencySearchQuery = '';
+async function renderEmergencyTab(body){
+  const cases = (await dbGetAll('emergencies')).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const filtered = cases.filter(c=> !emergencySearchQuery || c.name.includes(emergencySearchQuery) || (c.injuryType||'').includes(emergencySearchQuery));
+  body.innerHTML = `
+    <div class="card-head">
+      <div class="search-box" style="max-width:260px;"><span class="ic">🔎</span><input id="emgSearch" placeholder="ابحث بالاسم أو نوع الإصابة..." value="${emergencySearchQuery}"></div>
+      <button class="btn btn-primary" onclick="openModal(emergencyFormHTML())">＋ حالة طوارئ جديدة</button>
+    </div>
+    ${filtered.length ? `<table><thead><tr><th>اسم المريض</th><th>العمر</th><th>التاريخ</th><th>نوع الإصابة</th><th>المعالجة</th><th></th></tr></thead><tbody>
+      ${filtered.map(c=>`<tr>
+        <td><b>${c.name}</b></td>
+        <td class="num-mono">${c.age||'—'}</td>
+        <td class="muted num-mono">${new Date(c.date).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'})}</td>
+        <td><span class="tag tag-red">${c.injuryType||'—'}</span></td>
+        <td class="muted">${(c.treatment||'—').slice(0,40)}</td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-sm btn-ghost" onclick="viewEmergencyCase(${c.id})">عرض</button>
+          <button class="btn btn-sm btn-ghost" onclick="editEmergencyCase(${c.id})">تعديل</button>
+          <button class="btn btn-sm btn-ghost" onclick="printEmergencyCase(${c.id})">🖨</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteEmergencyCase(${c.id})">حذف</button>
+        </td>
+      </tr>`).join('')}
+    </tbody></table>` : `<div class="empty"><div class="ic">🚑</div>لا توجد حالات طوارئ مسجّلة</div>`}
+  `;
+  document.getElementById('emgSearch').oninput = e=>{ emergencySearchQuery=e.target.value; renderEmergencyTab(body); };
+}
+function emergencyFormHTML(c){
+  return `
+    <h3>${c?'تعديل حالة طوارئ':'تسجيل حالة طوارئ جديدة'}</h3>
+    <div class="form-grid">
+      <div class="field" style="grid-column:1/-1;"><label>اسم المريض *</label><input id="f_e_name" value="${c?.name||''}"></div>
+      <div class="field"><label>العمر</label><input id="f_e_age" type="number" value="${c?.age||''}"></div>
+      <div class="field"><label>التاريخ والوقت *</label><input id="f_e_date" type="datetime-local" value="${c?new Date(c.date).toISOString().slice(0,16):new Date().toISOString().slice(0,16)}"></div>
+      <div class="field" style="grid-column:1/-1;"><label>نوع الإصابة *</label><input id="f_e_injury" value="${c?.injuryType||''}" placeholder="مثال: كسر، حرق، جرح، تسمم..."></div>
+      <div class="field" style="grid-column:1/-1;"><label>المعالجة المقدَّمة</label><textarea id="f_e_treatment" rows="4">${c?.treatment||''}</textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveEmergencyCase(${c?.id||'null'})">حفظ</button>
+    </div>`;
+}
+async function editEmergencyCase(id){ openModal(emergencyFormHTML(await dbGet('emergencies', id))); }
+async function saveEmergencyCase(id){
+  const name = document.getElementById('f_e_name').value.trim();
+  const injuryType = document.getElementById('f_e_injury').value.trim();
+  const dateVal = document.getElementById('f_e_date').value;
+  if(!name){ showToast('⚠️ اسم المريض مطلوب'); return; }
+  if(!injuryType){ showToast('⚠️ نوع الإصابة مطلوب'); return; }
+  if(!dateVal){ showToast('⚠️ التاريخ مطلوب'); return; }
+  const obj = {
+    name, age: document.getElementById('f_e_age').value,
+    date: new Date(dateVal).toISOString(),
+    injuryType, treatment: document.getElementById('f_e_treatment').value.trim()
+  };
+  if(id) obj.id=id;
+  await dbPut('emergencies', obj);
+  closeModal(); showToast('✅ تم حفظ حالة الطوارئ'); renderClinicBody();
+}
+async function deleteEmergencyCase(id){
+  if(!confirm('حذف سجل حالة الطوارئ هذه؟')) return;
+  await dbDelete('emergencies', id);
+  showToast('🗑️ تم الحذف'); renderClinicBody();
+}
+async function viewEmergencyCase(id){
+  const c = await dbGet('emergencies', id);
+  openModal(`
+    <h3>🚑 حالة طوارئ — ${c.name}</h3>
+    <div class="muted" style="font-size:12.5px;margin-bottom:10px;">العمر: ${c.age||'—'} — ${new Date(c.date).toLocaleString('ar-EG')}</div>
+    <div style="margin-bottom:10px;"><b>نوع الإصابة:</b> <span class="tag tag-red">${c.injuryType}</span></div>
+    <div><b>المعالجة:</b><br><div class="muted" style="white-space:pre-wrap;">${c.treatment||'—'}</div></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">إغلاق</button>
+      <button class="btn btn-gold" onclick="printEmergencyCase(${c.id})">🖨 طباعة / تصدير PDF</button>
+    </div>
+  `);
+}
+async function printEmergencyCase(id){
+  const c = await dbGet('emergencies', id);
+  document.getElementById('print-area').innerHTML = `
+    <div style="font-family:Tajawal,sans-serif;direction:rtl;max-width:680px;margin:0 auto;">
+      <div style="background:#B3261E;border-radius:14px;padding:16px 20px;color:#fff;margin-bottom:16px;">
+        <div style="font-weight:800;font-size:16px;">🚑 عيادة غزة — سجل حالة طوارئ</div>
+        <div style="font-size:12px;color:#F8DEDC;">د. عبد الحميد كعيبة</div>
+      </div>
+      <table style="width:100%;font-size:13.5px;border-collapse:collapse;">
+        <tr><td style="padding:6px 4px;color:#4B5A57;">اسم المريض</td><td style="padding:6px 4px;font-weight:700;">${c.name}</td></tr>
+        <tr><td style="padding:6px 4px;color:#4B5A57;">العمر</td><td style="padding:6px 4px;">${c.age||'—'}</td></tr>
+        <tr><td style="padding:6px 4px;color:#4B5A57;">التاريخ</td><td style="padding:6px 4px;">${new Date(c.date).toLocaleString('ar-EG')}</td></tr>
+        <tr><td style="padding:6px 4px;color:#4B5A57;">نوع الإصابة</td><td style="padding:6px 4px;font-weight:700;">${c.injuryType}</td></tr>
+      </table>
+      <div style="margin-top:12px;font-weight:700;font-size:13.5px;">المعالجة المقدَّمة:</div>
+      <div style="border:1.5px solid #333;border-radius:10px;padding:14px;white-space:pre-wrap;min-height:100px;margin-top:6px;">${c.treatment||'—'}</div>
+      <div style="margin-top:24px;font-size:12.5px;color:#555;">توقيع الطبيب المعالج: ______________</div>
+      <div style="margin-top:18px;text-align:center;font-size:11px;color:#999;border-top:1px dashed #ccc;padding-top:8px;">تصميم: د.ص/ أحمد كعيبة</div>
+    </div>`;
+  showToast('🖨 في نافذة الطباعة اختر "حفظ كـ PDF" لتصدير السجل');
+  setTimeout(()=>window.print(), 300);
+}
+
+/* =====================================================================
+   الصيدلية — إدارة الأدوية
+   ===================================================================== */
+let medSearchQuery='';
+async function renderMedicines(){
+  const meds = await dbGetAll('meds');
+  const filtered = meds.filter(m => !medSearchQuery || m.name.includes(medSearchQuery) || (m.barcode||'').includes(medSearchQuery))
+                        .sort((a,b)=> a.name.localeCompare(b.name,'ar'));
+  const el = document.getElementById('view-medicines');
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <div class="search-box" style="max-width:280px;"><span class="ic">🔎</span><input id="medSearch" placeholder="ابحث بالاسم أو الباركود..." value="${medSearchQuery}"></div>
+        <button class="btn btn-primary" id="addMedBtn">＋ إضافة دواء</button>
+      </div>
+      ${filtered.length ? `<table><thead><tr>
+          <th>الاسم</th><th>الباركود</th><th>الكمية</th><th>الحد الأدنى</th><th>سعر الشراء</th><th>سعر البيع</th><th>الصلاحية</th><th>الحالة</th><th></th>
+        </tr></thead><tbody>
+        ${filtered.map(m=>{
+          const low = (+m.qty) <= (+m.minQty||10);
+          const days = m.expiryDate ? daysBetween(m.expiryDate) : null;
+          let statusTag = `<span class="tag tag-green">جيد</span>`;
+          if(days!==null && days<0) statusTag = `<span class="tag tag-red">منتهي</span>`;
+          else if(days!==null && days<=60) statusTag = `<span class="tag tag-gold">قرب الانتهاء</span>`;
+          else if(low) statusTag = `<span class="tag tag-gold">نقص مخزون</span>`;
+          return `<tr>
+            <td><b>${m.name}</b></td>
+            <td class="muted num-mono">${m.barcode||'—'}</td>
+            <td class="num-mono ${low?'':''}" style="${low?'color:var(--red-600);font-weight:800;':''}">${m.qty}</td>
+            <td class="muted num-mono">${m.minQty||10}</td>
+            <td class="num-mono">${fmt(m.purchasePrice)} ر.ي</td>
+            <td class="num-mono">${fmt(m.salePrice)} ر.ي</td>
+            <td class="muted num-mono">${m.expiryDate||'—'}</td>
+            <td>${statusTag}</td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-sm btn-ghost" onclick="editMed(${m.id})">تعديل</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteMed(${m.id})">حذف</button>
+            </td>
+          </tr>`;
+        }).join('')}
+      </tbody></table>` : `<div class="empty"><div class="ic">💊</div>لا توجد أدوية بعد — ابدأ بإضافة أول صنف</div>`}
+    </div>
+  `;
+  document.getElementById('medSearch').oninput = (e)=>{ medSearchQuery = e.target.value; renderMedicines(); };
+  document.getElementById('addMedBtn').onclick = ()=> openMedForm();
+}
+function medFormHTML(m){
+  return `
+    <h3>${m?'تعديل دواء':'إضافة دواء جديد'}</h3>
+    <div class="form-grid">
+      <div class="field" style="grid-column:1/-1;"><label>اسم الدواء *</label><input id="f_name" value="${m?.name||''}"></div>
+      <div class="field"><label>الباركود</label>
+        <div style="display:flex;gap:6px;">
+          <input id="f_barcode" value="${m?.barcode||''}" style="flex:1;">
+          <button type="button" class="btn btn-sm btn-ghost" style="flex-shrink:0;" onclick="scanBarcode(v=>document.getElementById('f_barcode').value=v)">📷</button>
+        </div>
+      </div>
+      <div class="field"><label>الكمية *</label><input id="f_qty" type="number" value="${m?.qty??0}"></div>
+      <div class="field"><label>الحد الأدنى للتنبيه</label><input id="f_minQty" type="number" value="${m?.minQty??10}"></div>
+      <div class="field"><label>سعر الشراء (ر.ي)</label><input id="f_purchasePrice" type="number" step="0.01" value="${m?.purchasePrice??0}"></div>
+      <div class="field"><label>سعر البيع (ر.ي) *</label><input id="f_salePrice" type="number" step="0.01" value="${m?.salePrice??0}"></div>
+      <div class="field"><label>تاريخ الصلاحية</label><input id="f_expiryDate" type="date" value="${m?.expiryDate||''}"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveMed(${m?.id||'null'})">حفظ</button>
+    </div>
+  `;
+}
+function openMedForm(m){ openModal(medFormHTML(m)); }
+async function editMed(id){ const m = await dbGet('meds',id); openMedForm(m); }
+async function saveMed(id){
+  const name = document.getElementById('f_name').value.trim();
+  const salePrice = +document.getElementById('f_salePrice').value;
+  if(!name){ showToast('⚠️ اسم الدواء مطلوب'); return; }
+  if(!salePrice){ showToast('⚠️ سعر البيع مطلوب'); return; }
+  const obj = {
+    name,
+    barcode: document.getElementById('f_barcode').value.trim(),
+    qty: +document.getElementById('f_qty').value || 0,
+    minQty: +document.getElementById('f_minQty').value || 10,
+    purchasePrice: +document.getElementById('f_purchasePrice').value || 0,
+    salePrice,
+    expiryDate: document.getElementById('f_expiryDate').value || '',
+  };
+  if(id) obj.id = id;
+  await dbPut('meds', obj);
+  closeModal(); showToast('✅ تم حفظ الدواء بنجاح');
+  renderMedicines();
+}
+async function deleteMed(id){
+  if(!confirm('هل أنت متأكد من حذف هذا الدواء؟')) return;
+  await dbDelete('meds', id);
+  showToast('🗑️ تم الحذف'); renderMedicines();
+}
+
+/* =====================================================================
+   المبيعات — إنشاء فاتورة
+   ===================================================================== */
+let cart = [];
+let saleCustomerId = null;
+let saleSearchQuery = '';
+let saleDiscount = 0;
+let salesSubTab = 'new';
+let invoiceSearchQuery = '';
+
+async function getNextNumber(key, start){
+  const s = await dbGet('settings', key);
+  const next = s ? (+s.value)+1 : start;
+  await dbPut('settings', {key, value:next});
+  return s ? +s.value : start;
+}
+
+async function renderSales(){
+  const el = document.getElementById('view-sales');
+  el.innerHTML = `
+    <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+      <button class="btn btn-sm ${salesSubTab==='new'?'btn-primary':'btn-ghost'}" onclick="switchSalesTab('new')">＋ فاتورة جديدة</button>
+      <button class="btn btn-sm ${salesSubTab==='history'?'btn-primary':'btn-ghost'}" onclick="switchSalesTab('history')">📚 سجل الفواتير</button>
+    </div>
+    <div id="salesSubBody"></div>
+  `;
+  if(salesSubTab==='new') await renderNewInvoice();
+  else await renderInvoiceHistory();
+}
+function switchSalesTab(t){ salesSubTab=t; renderSales(); }
+
+async function renderNewInvoice(){
+  const meds = await dbGetAll('meds');
+  const customers = await dbGetAll('customers');
+  const salesAll = await dbGetAll('sales');
+  const paymentsAll = await dbGetAll('payments');
+  const customerReturnsAll = await dbGetAll('customerReturns');
+  const results = saleSearchQuery ? meds.filter(m=> m.name.includes(saleSearchQuery)||(m.barcode||'').includes(saleSearchQuery)).slice(0,6) : [];
+  const subtotal = cart.reduce((a,i)=>a+i.price*i.qty,0);
+  const existingBalance = saleCustomerId ? calcBalance(+saleCustomerId, salesAll, paymentsAll, customerReturnsAll) : 0;
+
+  const body = document.getElementById('salesSubBody');
+  body.innerHTML = `
+    <div class="card">
+      <div class="card-head"><h2>🔎 إضافة أصناف للفاتورة</h2></div>
+      <div style="display:flex;gap:8px;">
+        <div class="search-box" style="flex:1;"><span class="ic">🔎</span><input id="saleSearch" placeholder="ابحث عن دواء بالاسم أو الباركود..." value="${saleSearchQuery}"></div>
+        <button class="btn btn-ghost" onclick="scanBarcode(v=>onScanForSale(v))">📷 مسح الباركود</button>
+      </div>
+      ${results.length ? `<div style="margin-top:10px;">${results.map(m=>`
+        <div class="cart-row">
+          <div class="name">${m.name} <span class="muted" style="font-weight:400;">(متوفر: ${m.qty})</span></div>
+          <div class="num-mono">${fmt(m.salePrice)} ر.ي</div>
+          <button class="btn btn-sm btn-primary" onclick="addToCart(${m.id})" ${m.qty<=0?'disabled':''}>إضافة</button>
+        </div>`).join('')}</div>` : (saleSearchQuery ? `<div class="empty">لا توجد نتائج</div>` : '')}
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>🧾 سلة الفاتورة</h2><span class="hint">${cart.length} صنف</span></div>
+      ${cart.length ? cart.map((c,idx)=>`
+        <div class="cart-row">
+          <div class="name">${c.name}</div>
+          <div class="qty-ctrl">
+            <button onclick="cartQty(${idx},-1)">−</button><span>${c.qty}</span><button onclick="cartQty(${idx},1)">+</button>
+          </div>
+          <div class="num-mono" style="width:90px;text-align:left;">${fmt(c.price*c.qty)} ر.ي</div>
+          <button class="btn btn-sm btn-danger" onclick="cartRemove(${idx})">حذف</button>
+        </div>`).join('') : `<div class="empty"><div class="ic">🧺</div>السلة فارغة — ابحث عن دواء لإضافته</div>`}
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>💳 الدفع</h2></div>
+      <div class="form-grid">
+        <div class="field" style="grid-column:1/span 2;">
+          <label>العميل</label>
+          <select id="f_customer">
+            <option value="">زبون نقدي (بدون تسجيل)</option>
+            ${customers.map(c=>`<option value="${c.id}" ${saleCustomerId==c.id?'selected':''}>${c.name} — ${c.phone||''}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label>الخصم (ر.ي)</label><input id="f_discount" type="number" value="${saleDiscount}" min="0"></div>
+        <div class="field"><label>طريقة الدفع</label>
+          <select id="f_paytype">
+            <option value="cash">نقدًا</option>
+            <option value="credit">آجل (دين)</option>
+          </select>
+        </div>
+      </div>
+      ${existingBalance>0 ? `<div class="tag tag-red" style="display:block;padding:8px 12px;border-radius:10px;margin-top:10px;">⚠️ تنبيه: هذا العميل عليه دين سابق مستحق قدره ${fmt(existingBalance)} ر.ي</div>` : ''}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:14px;border-top:1px dashed var(--sand-200);">
+        <div style="font-size:15px;">الإجمالي: <b id="saleTotalLbl" class="num-mono">${fmt(subtotal)} ر.ي</b></div>
+        <button class="btn btn-gold" onclick="finalizeSale()">✔ إتمام البيع وطباعة الفاتورة</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('saleSearch').oninput = (e)=>{ saleSearchQuery = e.target.value; renderNewInvoice(); };
+  document.getElementById('f_discount').oninput = (e)=>{ saleDiscount = +e.target.value||0; updateSaleTotal(); };
+  document.getElementById('f_customer').onchange = (e)=>{ saleCustomerId = e.target.value||null; renderNewInvoice(); };
+}
+async function renderInvoiceHistory(){
+  const sales = (await dbGetAll('sales')).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const filtered = sales.filter(s=> !invoiceSearchQuery ||
+    (s.invoiceNo && String(s.invoiceNo).includes(invoiceSearchQuery)) ||
+    s.customerName.includes(invoiceSearchQuery));
+  const body = document.getElementById('salesSubBody');
+  body.innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <div class="search-box" style="max-width:260px;"><span class="ic">🔎</span><input id="invoiceSearch" placeholder="ابحث برقم الفاتورة أو اسم العميل..." value="${invoiceSearchQuery}"></div>
+      </div>
+      ${filtered.length ? `<table><thead><tr><th>رقم الفاتورة</th><th>التاريخ</th><th>العميل</th><th>الإجمالي</th><th>الدفع</th><th></th></tr></thead><tbody>
+        ${filtered.map(s=>`<tr>
+          <td class="num-mono">#${s.invoiceNo||s.id}</td>
+          <td class="muted">${new Date(s.date).toLocaleString('ar-EG')}</td>
+          <td>${s.customerName}</td>
+          <td class="num-mono">${fmt(s.total)} ر.ي</td>
+          <td><span class="tag ${s.paymentType==='cash'?'tag-green':'tag-red'}">${s.paymentType==='cash'?'نقدًا':'آجل'}</span></td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm btn-ghost" onclick="viewInvoice(${s.id})">عرض</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteSale(${s.id})">حذف</button>
+          </td>
+        </tr>`).join('')}
+      </tbody></table>` : `<div class="empty"><div class="ic">🧾</div>لا توجد فواتير مطابقة</div>`}
+    </div>
+  `;
+  document.getElementById('invoiceSearch').oninput = (e)=>{ invoiceSearchQuery=e.target.value; renderInvoiceHistory(); };
+}
+async function viewInvoice(id){
+  const sale = await dbGet('sales', id);
+  const rows = sale.items.map(i=>`<tr><td>${i.name}</td><td class="num-mono">${i.qty}</td><td class="num-mono">${fmt(i.price)}</td><td class="num-mono">${fmt(i.subtotal)}</td></tr>`).join('');
+  openModal(`
+    <h3>فاتورة رقم #${sale.invoiceNo||sale.id}</h3>
+    <div class="muted" style="font-size:12.5px;margin-bottom:10px;">${new Date(sale.date).toLocaleString('ar-EG')} — ${sale.customerName}</div>
+    <table><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>${rows}</tbody></table>
+    <div style="margin-top:10px;font-size:13.5px;">الخصم: ${fmt(sale.discount)} ر.ي</div>
+    <div style="font-size:16px;font-weight:800;">الإجمالي: ${fmt(sale.total)} ر.ي — ${sale.paymentType==='cash'?'نقدًا':'آجل'}</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">إغلاق</button>
+      <button class="btn btn-gold" onclick="printInvoiceById(${sale.id})">🖨 طباعة / تصدير PDF</button>
+    </div>
+  `);
+}
+async function printInvoiceById(id){
+  const sale = await dbGet('sales', id);
+  printInvoice(sale);
+}
+function updateSaleTotal(){
+  const subtotal = cart.reduce((a,i)=>a+i.price*i.qty,0);
+  const discount = +document.getElementById('f_discount').value || 0;
+  document.getElementById('saleTotalLbl').textContent = fmt(Math.max(0,subtotal-discount))+' ر.ي';
+}
+async function addToCart(medId){
+  const m = await dbGet('meds', medId);
+  const existing = cart.find(c=>c.medId===medId);
+  if(existing){ if(existing.qty < m.qty) existing.qty++; else showToast('⚠️ الكمية المتوفرة غير كافية'); }
+  else cart.push({medId, name:m.name, price:m.salePrice, qty:1, stock:m.qty});
+  saleSearchQuery=''; renderSales();
+}
+function cartQty(idx, delta){
+  const item = cart[idx];
+  const newQty = item.qty+delta;
+  if(newQty<1){ cart.splice(idx,1); }
+  else if(newQty>item.stock){ showToast('⚠️ الكمية المتوفرة غير كافية'); return; }
+  else item.qty = newQty;
+  renderSales();
+}
+function cartRemove(idx){ cart.splice(idx,1); renderSales(); }
+
+async function finalizeSale(){
+  if(!cart.length){ showToast('⚠️ السلة فارغة'); return; }
+  const discount = +document.getElementById('f_discount').value || 0;
+  const paytype = document.getElementById('f_paytype').value;
+  const custId = document.getElementById('f_customer').value || null;
+  if(paytype==='credit' && !custId){ showToast('⚠️ اختر عميلًا لتسجيل البيع الآجل'); return; }
+  const subtotal = cart.reduce((a,i)=>a+i.price*i.qty,0);
+  const total = Math.max(0, subtotal-discount);
+  let customerName = 'زبون نقدي';
+  if(custId){ const c = await dbGet('customers', +custId); customerName = c.name; }
+
+  // خصم الكمية من المخزون
+  for(const item of cart){
+    const m = await dbGet('meds', item.medId);
+    m.qty = Math.max(0, (+m.qty) - item.qty);
+    await dbPut('meds', m);
+  }
+  const sale = {
+    date: new Date().toISOString(),
+    invoiceNo: await getNextNumber('nextInvoiceNo', 1001),
+    customerId: custId ? +custId : null,
+    customerName,
+    items: cart.map(c=>({medId:c.medId, name:c.name, price:c.price, qty:c.qty, subtotal:c.price*c.qty})),
+    discount, subtotal, total, paymentType: paytype
+  };
+  const id = await dbPut('sales', sale);
+  sale.id = id;
+  printInvoice(sale);
+  showToast('✅ تم تسجيل عملية البيع');
+  refreshBell();
+  cart=[]; saleCustomerId=null; saleDiscount=0;
+  renderSales();
+}
+async function deleteSale(saleId, silent){
+  if(!silent && !confirm('حذف هذه الفاتورة؟ سيتم إرجاع الكميات إلى المخزون تلقائيًا.')) return;
+  const sale = await dbGet('sales', saleId);
+  if(!sale) return;
+  const allMeds = await dbGetAll('meds');
+  for(const item of sale.items){
+    let m = item.medId ? allMeds.find(x=>x.id===item.medId) : null;
+    if(!m) m = allMeds.find(x=>x.name===item.name);
+    if(m){ m.qty = (+m.qty)+item.qty; await dbPut('meds', m); }
+  }
+  await dbDelete('sales', saleId);
+  showToast('🗑️ تم حذف الفاتورة وإرجاع الكميات للمخزون');
+  refreshBell();
+  if(!silent) renderReportBody();
+}
+function printInvoice(sale){
+  const rows = sale.items.map((i,idx)=>`<tr style="background:${idx%2?'#FAF7F2':'#fff'};"><td style="padding:9px 8px;">${idx+1}</td><td style="padding:9px 8px;">${i.name}</td><td style="padding:9px 8px;text-align:center;">${i.qty}</td><td style="padding:9px 8px;text-align:center;">${fmt(i.price)}</td><td style="padding:9px 8px;text-align:center;font-weight:700;">${fmt(i.subtotal)}</td></tr>`).join('');
+  document.getElementById('print-area').innerHTML = `
+    <div style="font-family:Tajawal,sans-serif;direction:rtl;max-width:720px;margin:0 auto;padding:16px;color:#1B2523;">
+      <div style="display:flex;justify-content:space-between;align-items:center;background:#0E4749;border-radius:14px;padding:16px 20px;margin-bottom:18px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:44px;height:44px;border-radius:12px;background:#C9A227;display:flex;align-items:center;justify-content:center;font-size:22px;">🏥</div>
+          <div>
+            <div style="color:#fff;font-weight:800;font-size:16px;">عيادة غزة</div>
+            <div style="color:#CFE3E1;font-size:11.5px;">د. عبد الحميد كعيبة</div>
+          </div>
+        </div>
+        <div style="text-align:left;color:#fff;">
+          <div style="font-size:12px;opacity:.85;">فاتورة بيع</div>
+          <div style="font-size:19px;font-weight:800;">#${sale.invoiceNo||sale.id}</div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;background:#F1EBDD;border-radius:10px;padding:10px 16px;font-size:13px;margin-bottom:16px;">
+        <div><span style="color:#4B5A57;">العميل:</span> <b>${sale.customerName}</b></div>
+        <div><span style="color:#4B5A57;">التاريخ:</span> <b>${new Date(sale.date).toLocaleString('ar-EG')}</b></div>
+      </div>
+
+      <table style="width:100%;border-collapse:collapse;font-size:13px;border:1px solid #eee;border-radius:10px;overflow:hidden;">
+        <thead><tr style="background:#0E4749;color:#fff;"><th style="padding:9px 8px;text-align:right;">#</th><th style="padding:9px 8px;text-align:right;">الصنف</th><th style="padding:9px 8px;">الكمية</th><th style="padding:9px 8px;">السعر</th><th style="padding:9px 8px;">الإجمالي</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+
+      <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:flex-start;">
+        <div style="font-size:12.5px;">
+          <span style="display:inline-block;padding:5px 14px;border-radius:99px;font-weight:700;background:${sale.paymentType==='cash'?'#DCEEE4':'#F8DEDC'};color:${sale.paymentType==='cash'?'#2E7D5B':'#B3261E'};">
+            ${sale.paymentType==='cash'?'✔ مدفوعة نقدًا':'⏳ آجل — دين على العميل'}
+          </span>
+        </div>
+        <table style="font-size:13.5px;min-width:230px;">
+          <tr><td style="padding:4px 10px;color:#4B5A57;">المجموع الفرعي</td><td style="padding:4px 10px;text-align:left;">${fmt(sale.subtotal)} ر.ي</td></tr>
+          <tr><td style="padding:4px 10px;color:#4B5A57;">الخصم</td><td style="padding:4px 10px;text-align:left;">${fmt(sale.discount)} ر.ي</td></tr>
+          <tr style="border-top:2px solid #0E4749;"><td style="padding:7px 10px;font-weight:800;font-size:15px;">الإجمالي النهائي</td><td style="padding:7px 10px;text-align:left;font-weight:800;font-size:15px;color:#0E4749;">${fmt(sale.total)} ر.ي</td></tr>
+        </table>
+      </div>
+
+      <div style="margin-top:36px;display:flex;justify-content:space-between;font-size:12.5px;color:#555;">
+        <div>توقيع المستلم: ______________</div>
+        <div>ختم العيادة</div>
+      </div>
+      <div style="margin-top:18px;text-align:center;font-size:11px;color:#999;border-top:1px dashed #ccc;padding-top:8px;">شكرًا لتعاملكم مع عيادة غزة — تصميم: د.ص/ أحمد كعيبة</div>
+    </div>
+  `;
+  showToast('🖨 في نافذة الطباعة اختر "حفظ كـ PDF" لتصدير الفاتورة كملف');
+  setTimeout(()=>window.print(), 300);
+}
+
+/* =====================================================================
+   ديون العملاء
+   ===================================================================== */
+function calcBalance(customerId, sales, payments, customerReturns){
+  const s = sales.filter(x=>x.customerId===customerId && x.paymentType==='credit').reduce((a,x)=>a+(+x.total),0);
+  const p = payments.filter(x=>x.customerId===customerId).reduce((a,x)=>a+(+x.amount),0);
+  const r = (customerReturns||[]).filter(x=>x.customerId===customerId).reduce((a,x)=>a+(+x.amount),0);
+  return s - p - r;
+}
+let custSearchQuery='';
+let customersMainTab = 'list';
+async function renderCustomers(){
+  const el = document.getElementById('view-customers');
+  el.innerHTML = `
+    <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+      <button class="btn btn-sm ${customersMainTab==='list'?'btn-primary':'btn-ghost'}" onclick="switchCustomersTab('list')">👥 العملاء والديون</button>
+      <button class="btn btn-sm ${customersMainTab==='returns'?'btn-primary':'btn-ghost'}" onclick="switchCustomersTab('returns')">↩ مرتجعات العملاء</button>
+    </div>
+    <div id="customersSubBody"></div>
+  `;
+  if(customersMainTab==='returns') await renderCustomerReturnsList();
+  else await renderCustomersList();
+}
+function switchCustomersTab(t){ customersMainTab=t; renderCustomers(); }
+
+async function renderCustomersList(){
+  const [customers, sales, payments, customerReturns] = await Promise.all([dbGetAll('customers'),dbGetAll('sales'),dbGetAll('payments'),dbGetAll('customerReturns')]);
+  const filtered = customers.filter(c=> !custSearchQuery || c.name.includes(custSearchQuery) || (c.phone||'').includes(custSearchQuery));
+  const body = document.getElementById('customersSubBody');
+  body.innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <div class="search-box" style="max-width:280px;"><span class="ic">🔎</span><input id="custSearch" placeholder="ابحث بالاسم أو الهاتف..." value="${custSearchQuery}"></div>
+        <button class="btn btn-primary" id="addCustBtn">＋ إضافة عميل</button>
+      </div>
+      ${filtered.length ? `<table><thead><tr><th>العميل</th><th>الهاتف</th><th>إجمالي الشراء الآجل</th><th>المدفوع</th><th>المرتجع</th><th>المتبقي</th><th></th></tr></thead><tbody>
+        ${filtered.map(c=>{
+          const totalCredit = sales.filter(s=>s.customerId===c.id && s.paymentType==='credit').reduce((a,s)=>a+(+s.total),0);
+          const totalPaid = payments.filter(p=>p.customerId===c.id).reduce((a,p)=>a+(+p.amount),0);
+          const totalReturned = customerReturns.filter(r=>r.customerId===c.id).reduce((a,r)=>a+(+r.amount),0);
+          const bal = totalCredit-totalPaid-totalReturned;
+          return `<tr>
+            <td><b>${c.name}</b></td>
+            <td class="muted num-mono">${c.phone||'—'}</td>
+            <td class="num-mono">${fmt(totalCredit)} ر.ي</td>
+            <td class="num-mono" style="color:var(--green-600);">${fmt(totalPaid)} ر.ي</td>
+            <td class="num-mono" style="color:var(--gold-500);">${fmt(totalReturned)} ر.ي</td>
+            <td class="num-mono" style="font-weight:800;color:${bal>0?'var(--red-600)':'var(--green-600)'};">${fmt(bal)} ر.ي</td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-sm btn-ghost" onclick="openStatement(${c.id})">كشف حساب</button>
+              <button class="btn btn-sm btn-ghost" onclick="openCustomerReturnForm(${c.id})">↩ مرتجع</button>
+              ${bal>0?`<button class="btn btn-sm btn-gold" onclick="openReminderModal(${c.id})">🔔 تذكير</button>`:''}
+              <button class="btn btn-sm btn-ghost" onclick="editCustomer(${c.id})">تعديل</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteCustomer(${c.id})">حذف</button>
+            </td>
+          </tr>`;
+        }).join('')}
+      </tbody></table>` : `<div class="empty"><div class="ic">👥</div>لا يوجد عملاء بعد</div>`}
+    </div>
+  `;
+  document.getElementById('custSearch').oninput = (e)=>{ custSearchQuery=e.target.value; renderCustomersList(); };
+  document.getElementById('addCustBtn').onclick = ()=> openModal(custFormHTML());
+}
+let custReturnSearchFilter = '';
+async function renderCustomerReturnsList(){
+  const [returns, customers] = await Promise.all([dbGetAll('customerReturns'), dbGetAll('customers')]);
+  const custName = id => customers.find(c=>c.id===id)?.name || '—';
+  const filtered = returns.filter(r=> !custReturnSearchFilter || custName(r.customerId).includes(custReturnSearchFilter) || String(r.invoiceNo||r.id).includes(custReturnSearchFilter))
+                           .sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const total = filtered.reduce((a,r)=>a+(+r.amount),0);
+  const body = document.getElementById('customersSubBody');
+  body.innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <div class="search-box" style="max-width:280px;"><span class="ic">🔎</span><input id="custReturnSearchBox" placeholder="ابحث باسم العميل أو رقم الإشعار..." value="${custReturnSearchFilter}"></div>
+        <span class="hint">إجمالي المرتجعات: <b class="num-mono">${fmt(total)} ر.ي</b></span>
+      </div>
+      ${filtered.length ? `<table><thead><tr><th>رقم الإشعار</th><th>التاريخ</th><th>العميل</th><th>الأصناف</th><th>السبب</th><th>الإجمالي</th><th></th></tr></thead><tbody>
+        ${filtered.map(r=>`<tr>
+          <td class="num-mono">#${r.invoiceNo||r.id}</td>
+          <td class="muted">${new Date(r.date).toLocaleString('ar-EG')}</td>
+          <td>${custName(r.customerId)}</td>
+          <td class="muted">${(r.items||[]).length}</td>
+          <td class="muted">${r.note||'—'}</td>
+          <td class="num-mono" style="color:var(--gold-500);font-weight:800;">${fmt(r.amount)} ر.ي</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm btn-ghost" onclick="viewCustomerReturnStatement(${r.id})">📋 كشف بيان</button>
+            <button class="btn btn-sm btn-ghost" onclick="printCustomerReturnNote(${r.id})">🖨</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteCustomerReturn(${r.id}, ${r.customerId})">حذف</button>
+          </td>
+        </tr>`).join('')}
+      </tbody></table>` : `<div class="empty"><div class="ic">↩</div>لا توجد مرتجعات مسجّلة بعد</div>`}
+    </div>
+  `;
+  document.getElementById('custReturnSearchBox').oninput = e=>{ custReturnSearchFilter=e.target.value; renderCustomerReturnsList(); };
+}
+function custFormHTML(c){
+  return `
+    <h3>${c?'تعديل بيانات عميل':'إضافة عميل جديد'}</h3>
+    <div class="form-grid">
+      <div class="field" style="grid-column:1/-1;"><label>اسم العميل *</label><input id="f_cname" value="${c?.name||''}"></div>
+      <div class="field"><label>رقم الهاتف</label><input id="f_cphone" value="${c?.phone||''}"></div>
+      <div class="field"><label>العنوان</label><input id="f_caddr" value="${c?.address||''}"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveCustomer(${c?.id||'null'})">حفظ</button>
+    </div>`;
+}
+async function saveCustomer(id){
+  const name = document.getElementById('f_cname').value.trim();
+  if(!name){ showToast('⚠️ اسم العميل مطلوب'); return; }
+  const obj = {name, phone:document.getElementById('f_cphone').value.trim(), address:document.getElementById('f_caddr').value.trim()};
+  if(id) obj.id=id;
+  await dbPut('customers', obj);
+  closeModal(); showToast('✅ تم حفظ بيانات العميل'); renderCustomers(); refreshBell();
+}
+async function editCustomer(id){
+  const c = await dbGet('customers', id);
+  openModal(custFormHTML(c));
+}
+async function deleteCustomer(id){
+  if(!confirm('حذف هذا العميل؟ ستبقى فواتيره ودفعاته السابقة في السجلات لكن لن يظهر في قائمة العملاء.')) return;
+  await dbDelete('customers', id);
+  showToast('🗑️ تم حذف العميل'); renderCustomers(); refreshBell();
+}
+async function openStatement(custId){
+  const [c, sales, payments, customerReturns] = await Promise.all([dbGet('customers',custId), dbGetAll('sales'), dbGetAll('payments'), dbGetAll('customerReturns')]);
+  const entries = [
+    ...sales.filter(s=>s.customerId===custId && s.paymentType==='credit').map(s=>({date:s.date, type:'sale', id:s.id, label:`فاتورة بيع (${s.items.length} صنف)`, amount:s.total})),
+    ...payments.filter(p=>p.customerId===custId).map(p=>({date:p.date, type:'payment', id:p.id, label:`دفعة${p.note?': '+p.note:''}`, amount:-p.amount})),
+    ...customerReturns.filter(r=>r.customerId===custId).map(r=>({date:r.date, type:'return', id:r.id, label:`↩ مرتجع #${r.invoiceNo||r.id}${r.items?' — '+r.items.length+' صنف':''}`, amount:-r.amount})),
+  ].sort((a,b)=> new Date(a.date)-new Date(b.date));
+  let running=0;
+  const rows = entries.map(e=>{ running+=e.amount; return {...e, running}; });
+  const balance = running;
+  openModal(`
+    <h3>كشف حساب — ${c.name}</h3>
+    <div class="muted" style="font-size:12.5px;margin-bottom:10px;">${c.phone||''} ${c.address? '— '+c.address:''}</div>
+    <div style="max-height:280px;overflow-y:auto;">
+      ${rows.length ? `<table><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>الرصيد</th><th></th></tr></thead><tbody>
+        ${rows.map(r=>{
+          const delFn = r.type==='payment' ? `deletePayment(${r.id},${custId})` : r.type==='return' ? `deleteCustomerReturn(${r.id},${custId})` : `deleteSaleAndRefresh(${r.id},${custId})`;
+          const viewBtn = r.type==='return' ? `<button class="btn btn-sm btn-ghost" onclick="viewCustomerReturnStatement(${r.id})">📋</button>` : '';
+          return `<tr><td class="muted">${new Date(r.date).toLocaleDateString('ar-EG')}</td><td>${r.label}</td>
+          <td class="num-mono" style="color:${r.amount>0?'var(--red-600)':'var(--green-600)'};">${r.amount>0?'+':''}${fmt(r.amount)}</td>
+          <td class="num-mono">${fmt(r.running)}</td>
+          <td style="white-space:nowrap;">${viewBtn}<button class="btn btn-sm btn-danger" onclick="${delFn}">حذف</button></td>
+          </tr>`;
+        }).join('')}
+      </tbody></table>` : `<div class="empty">لا توجد حركات بعد</div>`}
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px dashed var(--sand-200);">
+      <div>الرصيد المستحق: <b style="color:${balance>0?'var(--red-600)':'var(--green-600)'};font-size:16px;">${fmt(balance)} ر.ي</b></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-sm btn-ghost" onclick="printStatement(${custId})">🖨 طباعة</button>
+        <button class="btn btn-sm btn-ghost" onclick="openCustomerReturnForm(${custId})">↩ إضافة مرتجع</button>
+        ${balance>0?`<button class="btn btn-sm btn-gold" onclick="openReminderModal(${custId})">🔔 إرسال تذكير</button>`:''}
+        <button class="btn btn-sm btn-gold" onclick="openPaymentForm(${custId})">＋ تسجيل دفعة</button>
+      </div>
+    </div>
+  `);
+}
+async function deletePayment(id, custId){
+  if(!confirm('حذف هذه الدفعة؟')) return;
+  await dbDelete('payments', id);
+  showToast('🗑️ تم حذف الدفعة'); refreshBell();
+  openStatement(custId);
+}
+async function deleteSaleAndRefresh(saleId, custId){
+  await deleteSale(saleId, true);
+  openStatement(custId);
+}
+function openPaymentForm(custId){
+  openModal(`
+    <h3>تسجيل دفعة جديدة</h3>
+    <div class="form-grid">
+      <div class="field"><label>المبلغ المدفوع (ر.ي) *</label><input id="f_pamount" type="number" min="0" step="0.01"></div>
+      <div class="field" style="grid-column:1/-1;"><label>ملاحظة (اختياري)</label><input id="f_pnote"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="openStatement(${custId})">رجوع</button>
+      <button class="btn btn-primary" onclick="savePayment(${custId})">حفظ الدفعة</button>
+    </div>
+  `);
+}
+async function savePayment(custId){
+  const amount = +document.getElementById('f_pamount').value;
+  if(!amount || amount<=0){ showToast('⚠️ أدخل مبلغًا صحيحًا'); return; }
+  await dbPut('payments', {customerId:custId, date:new Date().toISOString(), amount, note:document.getElementById('f_pnote').value.trim()});
+  showToast('✅ تم تسجيل الدفعة');
+  closeModal(); renderCustomers(); refreshBell();
+}
+async function printStatement(custId){
+  const [c, sales, payments, customerReturns] = await Promise.all([dbGet('customers',custId), dbGetAll('sales'), dbGetAll('payments'), dbGetAll('customerReturns')]);
+  const entries = [
+    ...sales.filter(s=>s.customerId===custId && s.paymentType==='credit').map(s=>({date:s.date, label:`فاتورة بيع`, amount:s.total})),
+    ...payments.filter(p=>p.customerId===custId).map(p=>({date:p.date, label:`دفعة`, amount:-p.amount})),
+    ...customerReturns.filter(r=>r.customerId===custId).map(r=>({date:r.date, label:`مرتجع`, amount:-r.amount})),
+  ].sort((a,b)=> new Date(a.date)-new Date(b.date));
+  let running=0;
+  const rows = entries.map(e=>{ running+=e.amount; return `<tr><td>${new Date(e.date).toLocaleDateString('ar-EG')}</td><td>${e.label}</td><td>${fmt(e.amount)}</td><td>${fmt(running)}</td></tr>`; }).join('');
+  document.getElementById('print-area').innerHTML = `
+    <div style="font-family:Tajawal,sans-serif;direction:rtl;">
+      <h2>🏥 عيادة غزة — كشف حساب عميل</h2>
+      <div style="margin-bottom:10px;">العميل: ${c.name} — ${c.phone||''}</div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead><tr style="border-bottom:2px solid #333;"><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>الرصيد</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div style="margin-top:10px;font-weight:800;">الرصيد النهائي المستحق: ${fmt(running)} ر.ي</div>
+      <div style="margin-top:18px;text-align:center;font-size:11px;color:#999;">تصميم: د.ص/ أحمد كعيبة</div>
+    </div>`;
+  showToast('🖨 في نافذة الطباعة اختر "حفظ كـ PDF" لتصدير الكشف');
+  setTimeout(()=>window.print(), 300);
+}
+
+/* ---------- مرتجع من العميل (بضاعة راجعة تُخصم من الدين) ---------- */
+let customerReturnCart = [];
+let customerReturnSearchQuery = '';
+let customerReturnCustId = null;
+
+function openCustomerReturnForm(custId){
+  customerReturnCart = [];
+  customerReturnSearchQuery = '';
+  customerReturnCustId = custId;
+  renderCustomerReturnForm();
+}
+async function renderCustomerReturnForm(){
+  const meds = await dbGetAll('meds');
+  const results = customerReturnSearchQuery ? meds.filter(m=>m.name.includes(customerReturnSearchQuery)||(m.barcode||'').includes(customerReturnSearchQuery)).slice(0,6) : [];
+  const total = customerReturnCart.reduce((a,i)=>a+i.qty*i.price,0);
+  openModal(`
+    <h3>↩ مرتجع من العميل</h3>
+    <p class="muted" style="font-size:12px;">الأصناف المرتجعة تُضاف تلقائيًا للمخزون، وتُخصم قيمتها من دين العميل المستحق.</p>
+    <div class="search-box"><span class="ic">🔎</span><input id="custReturnSearch" placeholder="ابحث عن دواء..." value="${customerReturnSearchQuery}"></div>
+    ${results.length ? `<div style="margin-top:8px;">${results.map(m=>`
+      <div class="cart-row"><div class="name">${m.name}</div><div class="num-mono">${fmt(m.salePrice)} ر.ي</div><button class="btn btn-sm btn-primary" onclick="addCustomerReturnItem(${m.id})">إضافة</button></div>`).join('')}</div>` : (customerReturnSearchQuery?`<div class="empty" style="padding:10px;">لا توجد نتائج</div>`:'')}
+    <div id="custReturnCartWrap">
+      ${customerReturnCart.length ? customerReturnCart.map((it,idx)=>`
+        <div class="cart-row">
+          <div class="name">${it.name}</div>
+          <div class="qty-ctrl"><button onclick="custReturnQty(${idx},-1)">−</button><span>${it.qty}</span><button onclick="custReturnQty(${idx},1)">+</button></div>
+          <div class="num-mono" style="width:80px;">${fmt(it.price)}/وحدة</div>
+          <button class="btn btn-sm btn-danger" onclick="custReturnRemove(${idx})">حذف</button>
+        </div>`).join('') : `<div class="empty" style="padding:10px;">لم تتم إضافة أصناف بعد</div>`}
+    </div>
+    <div class="field" style="margin-top:8px;"><label>سبب الإرجاع (اختياري)</label><input id="f_custReturnNote" placeholder="مثال: دواء غير مناسب"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px dashed var(--sand-200);">
+      <div>إجمالي المرتجع: <b class="num-mono">${fmt(total)} ر.ي</b></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-ghost" onclick="openStatement(${customerReturnCustId})">إلغاء</button>
+        <button class="btn btn-primary" onclick="saveCustomerReturn()">✔ حفظ المرتجع</button>
+      </div>
+    </div>
+  `);
+  document.getElementById('custReturnSearch').oninput = e=>{ customerReturnSearchQuery=e.target.value; renderCustomerReturnForm(); };
+}
+async function addCustomerReturnItem(medId){
+  const m = await dbGet('meds', medId);
+  const existing = customerReturnCart.find(i=>i.medId===medId);
+  if(existing) existing.qty++;
+  else customerReturnCart.push({medId, name:m.name, qty:1, price:m.salePrice||0});
+  customerReturnSearchQuery=''; renderCustomerReturnForm();
+}
+function custReturnQty(idx, delta){
+  const it = customerReturnCart[idx];
+  const newQty = it.qty+delta;
+  if(newQty<1) customerReturnCart.splice(idx,1);
+  else it.qty = newQty;
+  renderCustomerReturnForm();
+}
+function custReturnRemove(idx){ customerReturnCart.splice(idx,1); renderCustomerReturnForm(); }
+
+async function saveCustomerReturn(){
+  if(!customerReturnCart.length){ showToast('⚠️ أضف صنفًا واحدًا على الأقل'); return; }
+  const custId = customerReturnCustId;
+  const total = customerReturnCart.reduce((a,i)=>a+i.qty*i.price,0);
+  for(const item of customerReturnCart){
+    const m = await dbGet('meds', item.medId);
+    m.qty = (+m.qty)+item.qty;
+    await dbPut('meds', m);
+  }
+  const ret = {
+    customerId: custId, date:new Date().toISOString(),
+    invoiceNo: await getNextNumber('nextCustReturnNo', 1),
+    items: customerReturnCart.map(i=>({name:i.name, qty:i.qty, price:i.price, subtotal:i.qty*i.price})),
+    amount: total, note: document.getElementById('f_custReturnNote').value.trim()
+  };
+  await dbPut('customerReturns', ret);
+  showToast('✅ تم تسجيل المرتجع وإضافته للمخزون وخصمه من الدين');
+  customerReturnCart=[];
+  openStatement(custId); renderCustomers(); refreshBell();
+}
+async function deleteCustomerReturn(id, custId){
+  if(!confirm('حذف سجل المرتجع هذا؟ (لن تُخصم الكمية من المخزون تلقائيًا)')) return;
+  await dbDelete('customerReturns', id);
+  showToast('🗑️ تم حذف سجل المرتجع'); openStatement(custId); renderCustomers(); refreshBell();
+}
+async function viewCustomerReturnStatement(id){
+  const r = await dbGet('customerReturns', id);
+  const c = await dbGet('customers', r.customerId);
+  const rows = (r.items||[]).map((i,idx)=>`<tr><td>${idx+1}</td><td>${i.name}</td><td class="num-mono">${i.qty}</td><td class="num-mono">${fmt(i.price)}</td><td class="num-mono">${fmt(i.subtotal)}</td></tr>`).join('');
+  openModal(`
+    <h3>📋 كشف بيان مرتجع — #${r.invoiceNo||r.id}</h3>
+    <div class="muted" style="font-size:12.5px;margin-bottom:10px;">العميل: <b>${c?.name||'—'}</b> — التاريخ: ${new Date(r.date).toLocaleString('ar-EG')}</div>
+    ${r.note?`<div class="tag tag-gold" style="display:block;padding:8px 12px;border-radius:10px;margin-bottom:10px;">سبب الإرجاع: ${r.note}</div>`:''}
+    ${rows ? `<table><thead><tr><th>#</th><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>${rows}</tbody></table>` : `<div class="empty">لا توجد أصناف مسجّلة</div>`}
+    <div style="margin-top:12px;font-size:15px;font-weight:800;color:var(--red-600);">إجمالي المرتجع: ${fmt(r.amount)} ر.ي</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">إغلاق</button>
+      <button class="btn btn-gold" onclick="printCustomerReturnNote(${r.id})">🖨 طباعة / تصدير PDF</button>
+    </div>
+  `);
+}
+async function printCustomerReturnNote(id){
+  const r = await dbGet('customerReturns', id);
+  const c = await dbGet('customers', r.customerId);
+  const rows = (r.items||[]).map((i,idx)=>`<tr style="background:${idx%2?'#FAF7F2':'#fff'};"><td style="padding:9px 8px;">${idx+1}</td><td style="padding:9px 8px;">${i.name}</td><td style="padding:9px 8px;text-align:center;">${i.qty}</td><td style="padding:9px 8px;text-align:center;">${fmt(i.price)}</td><td style="padding:9px 8px;text-align:center;font-weight:700;">${fmt(i.subtotal)}</td></tr>`).join('');
+  document.getElementById('print-area').innerHTML = `
+    <div style="font-family:Tajawal,sans-serif;direction:rtl;max-width:720px;margin:0 auto;padding:16px;color:#1B2523;">
+      <div style="display:flex;justify-content:space-between;align-items:center;background:#B3261E;border-radius:14px;padding:16px 20px;margin-bottom:18px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:44px;height:44px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;">↩</div>
+          <div><div style="color:#fff;font-weight:800;font-size:16px;">عيادة غزة</div><div style="color:#F8DEDC;font-size:11.5px;">إشعار مرتجع من عميل</div></div>
+        </div>
+        <div style="text-align:left;color:#fff;"><div style="font-size:12px;opacity:.85;">إشعار مرتجع</div><div style="font-size:19px;font-weight:800;">#${r.invoiceNo||r.id}</div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;background:#F1EBDD;border-radius:10px;padding:10px 16px;font-size:13px;margin-bottom:16px;">
+        <div><span style="color:#4B5A57;">العميل:</span> <b>${c?.name||'—'}</b></div>
+        <div><span style="color:#4B5A57;">التاريخ:</span> <b>${new Date(r.date).toLocaleString('ar-EG')}</b></div>
+      </div>
+      ${rows ? `<table style="width:100%;border-collapse:collapse;font-size:13px;border:1px solid #eee;border-radius:10px;overflow:hidden;">
+        <thead><tr style="background:#B3261E;color:#fff;"><th style="padding:9px 8px;">#</th><th style="padding:9px 8px;">الصنف</th><th style="padding:9px 8px;">الكمية</th><th style="padding:9px 8px;">السعر</th><th style="padding:9px 8px;">الإجمالي</th></tr></thead>
+        <tbody>${rows}</tbody></table>` : ''}
+      ${r.note?`<div style="margin-top:12px;font-size:13px;"><b>سبب الإرجاع:</b> ${r.note}</div>`:''}
+      <div style="margin-top:16px;text-align:left;font-size:17px;font-weight:800;color:#B3261E;">إجمالي المرتجع (خُصم من الدين): ${fmt(r.amount)} ر.ي</div>
+      <div style="margin-top:36px;display:flex;justify-content:space-between;font-size:12.5px;color:#555;">
+        <div>توقيع العميل: ______________</div>
+        <div>ختم العيادة</div>
+      </div>
+      <div style="margin-top:18px;text-align:center;font-size:11px;color:#999;border-top:1px dashed #ccc;padding-top:8px;">تصميم: د.ص/ أحمد كعيبة</div>
+    </div>`;
+  showToast('🖨 في نافذة الطباعة اختر "حفظ كـ PDF" لتصدير الإشعار');
+  setTimeout(()=>window.print(), 300);
+}
+
+/* ---------- تذكير العميل بالدين (واتساب / رسالة نصية) ---------- */
+function formatPhoneForLink(phone){
+  let digits = (phone||'').replace(/[^\d]/g,'');
+  if(!digits) return '';
+  if(digits.startsWith('00')) digits = digits.slice(2);
+  if(digits.startsWith('967')) return digits;
+  if(digits.startsWith('0')) return '967'+digits.slice(1);
+  if(digits.length===9) return '967'+digits;
+  return digits;
+}
+async function openReminderModal(custId){
+  const [c, sales, payments, customerReturns] = await Promise.all([dbGet('customers',custId), dbGetAll('sales'), dbGetAll('payments'), dbGetAll('customerReturns')]);
+  const balance = calcBalance(custId, sales, payments, customerReturns);
+  if(balance<=0){ showToast('✅ لا يوجد دين مستحق على هذا العميل'); return; }
+  if(!c.phone){ showToast('⚠️ لا يوجد رقم هاتف مسجل لهذا العميل'); return; }
+  const phoneLink = formatPhoneForLink(c.phone);
+  const message = `مرحبًا ${c.name}،\nنود تذكيركم بوجود رصيد مستحق قدره ${fmt(balance)} ر.ي لدى عيادة غزة.\nيرجى التكرم بالسداد في أقرب وقت ممكن.\nشكرًا لتعاونكم.\n— عيادة غزة، د. عبد الحميد كعيبة`;
+  const encoded = encodeURIComponent(message);
+  openModal(`
+    <h3>🔔 إرسال تذكير دين — ${c.name}</h3>
+    <p class="muted" style="font-size:13px;">الرصيد المستحق: <b style="color:var(--red-600);">${fmt(balance)} ر.ي</b></p>
+    <div class="field"><label>نص الرسالة</label><textarea id="f_reminderMsg" rows="6">${message}</textarea></div>
+    <div class="modal-actions" style="justify-content:flex-start;flex-wrap:wrap;">
+      <a class="btn btn-primary" id="waLink" href="https://wa.me/${phoneLink}?text=${encoded}" target="_blank" rel="noopener">🟢 واتساب</a>
+      <a class="btn btn-gold" id="smsLink" href="sms:${c.phone.replace(/\s/g,'')}?body=${encoded}">✉️ رسالة نصية (SMS)</a>
+      <button class="btn btn-ghost" onclick="closeModal()">إغلاق</button>
+    </div>
+    <p class="muted" style="font-size:11.5px;margin-top:10px;">* عند التعديل على نص الرسالة أعلاه، اضغط أحد الزرين لتحديث الرابط بالنص الجديد.</p>
+  `);
+  document.getElementById('f_reminderMsg').oninput = (e)=>{
+    const enc = encodeURIComponent(e.target.value);
+    document.getElementById('waLink').href = `https://wa.me/${phoneLink}?text=${enc}`;
+    document.getElementById('smsLink').href = `sms:${c.phone.replace(/\s/g,'')}?body=${enc}`;
+  };
+}
+
+/* =====================================================================
+   الموردون — المشتريات وديون الموردين
+   ===================================================================== */
+function calcSupplierBalance(supplierId, purchases, supplierPayments, supplierReturns){
+  const p = purchases.filter(x=>x.supplierId===supplierId).reduce((a,x)=>a+(+x.amount),0);
+  const pay = supplierPayments.filter(x=>x.supplierId===supplierId).reduce((a,x)=>a+(+x.amount),0);
+  const ret = (supplierReturns||[]).filter(x=>x.supplierId===supplierId).reduce((a,x)=>a+(+x.amount),0);
+  return p - pay - ret;
+}
+let supplierSearchQuery = '';
+async function renderSuppliers(){
+  const [suppliers, purchases, supplierPayments, supplierReturns] = await Promise.all([dbGetAll('suppliers'),dbGetAll('purchases'),dbGetAll('supplierPayments'),dbGetAll('supplierReturns')]);
+  const filtered = suppliers.filter(s=> !supplierSearchQuery || s.name.includes(supplierSearchQuery) || (s.phone||'').includes(supplierSearchQuery));
+  const el = document.getElementById('view-suppliers');
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <div class="search-box" style="max-width:280px;"><span class="ic">🔎</span><input id="supplierSearch" placeholder="ابحث بالاسم أو الهاتف..." value="${supplierSearchQuery}"></div>
+        <button class="btn btn-primary" id="addSupplierBtn">＋ إضافة مورد</button>
+      </div>
+      ${filtered.length ? `<table><thead><tr><th>المورد</th><th>الهاتف</th><th>إجمالي المشتريات</th><th>المدفوع</th><th>المرتجع</th><th>المتبقي (لنا عليه)</th><th></th></tr></thead><tbody>
+        ${filtered.map(s=>{
+          const totalPurch = purchases.filter(p=>p.supplierId===s.id).reduce((a,p)=>a+(+p.amount),0);
+          const totalPaid = supplierPayments.filter(p=>p.supplierId===s.id).reduce((a,p)=>a+(+p.amount),0);
+          const totalReturned = supplierReturns.filter(r=>r.supplierId===s.id).reduce((a,r)=>a+(+r.amount),0);
+          const bal = totalPurch-totalPaid-totalReturned;
+          return `<tr>
+            <td><b>${s.name}</b></td>
+            <td class="muted num-mono">${s.phone||'—'}</td>
+            <td class="num-mono">${fmt(totalPurch)} ر.ي</td>
+            <td class="num-mono" style="color:var(--green-600);">${fmt(totalPaid)} ر.ي</td>
+            <td class="num-mono" style="color:var(--gold-500);">${fmt(totalReturned)} ر.ي</td>
+            <td class="num-mono" style="font-weight:800;color:${bal>0?'var(--red-600)':'var(--green-600)'};">${fmt(bal)} ر.ي</td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-sm btn-gold" onclick="openPurchaseForm(${s.id})">＋ فاتورة شراء</button>
+              <button class="btn btn-sm btn-ghost" onclick="openSupplierStatement(${s.id})">كشف حساب</button>
+              <button class="btn btn-sm btn-ghost" onclick="openReturnForm(${s.id})">↩ إضافة مرتجع</button>
+              <button class="btn btn-sm btn-ghost" onclick="editSupplier(${s.id})">تعديل</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteSupplier(${s.id})">حذف</button>
+            </td>
+          </tr>`;
+        }).join('')}
+      </tbody></table>` : `<div class="empty"><div class="ic">🚚</div>لا يوجد موردون بعد</div>`}
+    </div>
+  `;
+  document.getElementById('supplierSearch').oninput = e=>{ supplierSearchQuery=e.target.value; renderSuppliers(); };
+  document.getElementById('addSupplierBtn').onclick = ()=> openModal(supplierFormHTML());
+}
+function supplierFormHTML(s){
+  return `
+    <h3>${s?'تعديل بيانات مورد':'إضافة مورد جديد'}</h3>
+    <div class="form-grid">
+      <div class="field" style="grid-column:1/-1;"><label>اسم المورد *</label><input id="f_sname" value="${s?.name||''}"></div>
+      <div class="field"><label>رقم الهاتف</label><input id="f_sphone" value="${s?.phone||''}"></div>
+      <div class="field" style="grid-column:1/-1;"><label>العنوان / ملاحظات</label><input id="f_saddr" value="${s?.address||''}"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveSupplier(${s?.id||'null'})">حفظ</button>
+    </div>`;
+}
+async function saveSupplier(id){
+  const name = document.getElementById('f_sname').value.trim();
+  if(!name){ showToast('⚠️ اسم المورد مطلوب'); return; }
+  const obj = {name, phone:document.getElementById('f_sphone').value.trim(), address:document.getElementById('f_saddr').value.trim()};
+  if(id) obj.id=id;
+  await dbPut('suppliers', obj);
+  closeModal(); showToast('✅ تم حفظ بيانات المورد'); renderSuppliers();
+}
+async function editSupplier(id){ openModal(supplierFormHTML(await dbGet('suppliers', id))); }
+async function deleteSupplier(id){
+  if(!confirm('حذف هذا المورد؟ ستبقى سجلات المشتريات والدفعات محفوظة.')) return;
+  await dbDelete('suppliers', id);
+  showToast('🗑️ تم حذف المورد'); renderSuppliers();
+}
+async function openSupplierStatement(supplierId){
+  const [s, purchases, supplierPayments, supplierReturns] = await Promise.all([dbGet('suppliers',supplierId), dbGetAll('purchases'), dbGetAll('supplierPayments'), dbGetAll('supplierReturns')]);
+  const entries = [
+    ...purchases.filter(p=>p.supplierId===supplierId).map(p=>({date:p.date, type:'purchase', id:p.id, label:`فاتورة شراء #${p.invoiceNo||p.id}${p.items?' — '+p.items.length+' صنف':(p.note?': '+p.note:'')}`, amount:p.amount})),
+    ...supplierPayments.filter(p=>p.supplierId===supplierId).map(p=>({date:p.date, type:'payment', id:p.id, label:`دفعة${p.note?': '+p.note:''}`, amount:-p.amount})),
+    ...supplierReturns.filter(r=>r.supplierId===supplierId).map(r=>({date:r.date, type:'return', id:r.id, label:`↩ إرجاع بضاعة #${r.invoiceNo||r.id}${r.items?' — '+r.items.length+' صنف':''}`, amount:-r.amount})),
+  ].sort((a,b)=> new Date(a.date)-new Date(b.date));
+  let running=0;
+  const rows = entries.map(e=>{ running+=e.amount; return {...e, running}; });
+  const balance = running;
+  openModal(`
+    <h3>كشف حساب مورد — ${s.name}</h3>
+    <div class="muted" style="font-size:12.5px;margin-bottom:10px;">${s.phone||''}</div>
+    <div style="max-height:280px;overflow-y:auto;">
+      ${rows.length ? `<table><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>الرصيد</th><th></th></tr></thead><tbody>
+        ${rows.map(r=>{
+          const delFn = r.type==='payment' ? `deleteSupplierPayment(${r.id},${supplierId})` : r.type==='return' ? `deleteSupplierReturn(${r.id},${supplierId})` : `deletePurchase(${r.id},${supplierId})`;
+          const printBtn = r.type==='purchase' ? `<button class="btn btn-sm btn-ghost" onclick="printPurchaseInvoice(${r.id})">🖨</button>` : r.type==='return' ? `<button class="btn btn-sm btn-ghost" onclick="viewReturnStatement(${r.id})">📋</button><button class="btn btn-sm btn-ghost" onclick="printReturnNote(${r.id})">🖨</button>` : '';
+          return `<tr><td class="muted">${new Date(r.date).toLocaleDateString('ar-EG')}</td><td>${r.label}</td>
+          <td class="num-mono" style="color:${r.amount>0?'var(--red-600)':'var(--green-600)'};">${r.amount>0?'+':''}${fmt(r.amount)}</td>
+          <td class="num-mono">${fmt(r.running)}</td>
+          <td style="white-space:nowrap;">${printBtn}<button class="btn btn-sm btn-danger" onclick="${delFn}">حذف</button></td></tr>`;
+        }).join('')}
+      </tbody></table>` : `<div class="empty">لا توجد حركات بعد</div>`}
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px dashed var(--sand-200);">
+      <div>المستحق للمورد: <b style="color:${balance>0?'var(--red-600)':'var(--green-600)'};font-size:16px;">${fmt(balance)} ر.ي</b></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-sm btn-gold" onclick="openPurchaseForm(${supplierId})">＋ فاتورة شراء</button>
+        <button class="btn btn-sm btn-ghost" onclick="openReturnForm(${supplierId})">↩ إرجاع بضاعة</button>
+        <button class="btn btn-sm btn-gold" onclick="openSupplierPaymentForm(${supplierId})">＋ تسجيل دفعة</button>
+      </div>
+    </div>
+  `);
+}
+let purchaseCart = [];
+let purchaseSearchQuery = '';
+let purchaseSupplierId = null;
+
+async function openPurchaseForm(supplierId){
+  purchaseCart = [];
+  purchaseSearchQuery = '';
+  purchaseSupplierId = supplierId;
+  await renderPurchaseForm();
+}
+async function renderPurchaseForm(){
+  const meds = await dbGetAll('meds');
+  const results = purchaseSearchQuery ? meds.filter(m=>m.name.includes(purchaseSearchQuery)||(m.barcode||'').includes(purchaseSearchQuery)).slice(0,6) : [];
+  const total = purchaseCart.reduce((a,i)=>a+i.qty*i.unitCost,0);
+  openModal(`
+    <h3>🧾 فاتورة شراء جديدة</h3>
+    <div class="search-box"><span class="ic">🔎</span><input id="purchSearch" placeholder="ابحث عن دواء موجود..." value="${purchaseSearchQuery}"></div>
+    ${results.length ? `<div style="margin-top:8px;">${results.map(m=>`
+      <div class="cart-row"><div class="name">${m.name}</div><button class="btn btn-sm btn-primary" onclick="addPurchaseItem(${m.id})">إضافة</button></div>`).join('')}</div>` : (purchaseSearchQuery?`<div class="empty" style="padding:10px;">لا توجد نتائج — استخدم "صنف جديد" أدناه</div>`:'')}
+    <div style="margin:10px 0;"><button class="btn btn-sm btn-gold" onclick="addNewPurchaseItemPrompt()">＋ صنف دواء جديد لأول مرة</button></div>
+    <div id="purchCartWrap">
+      ${purchaseCart.length ? purchaseCart.map((it,idx)=>`
+        <div class="cart-row">
+          <div class="name">${it.name}${it.isNew?' <span class="tag tag-gold">جديد</span>':''}</div>
+          <div class="qty-ctrl"><button onclick="purchQty(${idx},-1)">−</button><span>${it.qty}</span><button onclick="purchQty(${idx},1)">+</button></div>
+          <div class="num-mono" style="width:80px;">${fmt(it.unitCost)}/وحدة</div>
+          <button class="btn btn-sm btn-danger" onclick="purchRemove(${idx})">حذف</button>
+        </div>`).join('') : `<div class="empty" style="padding:10px;">لم تتم إضافة أصناف بعد</div>`}
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px dashed var(--sand-200);">
+      <div>الإجمالي: <b class="num-mono">${fmt(total)} ر.ي</b></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-ghost" onclick="openSupplierStatement(${purchaseSupplierId})">إلغاء</button>
+        <button class="btn btn-primary" onclick="savePurchase()">✔ حفظ الفاتورة</button>
+      </div>
+    </div>
+  `);
+  document.getElementById('purchSearch').oninput = e=>{ purchaseSearchQuery=e.target.value; renderPurchaseForm(); };
+}
+function addPurchaseItem(medId){
+  dbGet('meds', medId).then(m=>{
+    const existing = purchaseCart.find(i=>i.medId===medId);
+    if(existing) existing.qty++;
+    else purchaseCart.push({medId, name:m.name, qty:1, unitCost:m.purchasePrice||0});
+    purchaseSearchQuery=''; renderPurchaseForm();
+  });
+}
+function addNewPurchaseItemPrompt(){
+  const name = prompt('اسم الدواء الجديد:');
+  if(!name) return;
+  const qty = +prompt('الكمية المشتراة:', '1') || 1;
+  const cost = +prompt('سعر الشراء للوحدة (ر.ي):', '0') || 0;
+  const salePrice = +prompt('سعر البيع المقترح للوحدة (ر.ي):', '0') || 0;
+  purchaseCart.push({medId:null, name, qty, unitCost:cost, salePrice, isNew:true});
+  renderPurchaseForm();
+}
+function purchQty(idx, delta){
+  const it = purchaseCart[idx];
+  it.qty = Math.max(1, it.qty+delta);
+  renderPurchaseForm();
+}
+function purchRemove(idx){ purchaseCart.splice(idx,1); renderPurchaseForm(); }
+
+async function savePurchase(){
+  if(!purchaseCart.length){ showToast('⚠️ أضف صنفًا واحدًا على الأقل'); return; }
+  const supplierId = purchaseSupplierId;
+  const total = purchaseCart.reduce((a,i)=>a+i.qty*i.unitCost,0);
+  for(const item of purchaseCart){
+    if(item.isNew){
+      await dbPut('meds', {name:item.name, barcode:'', qty:item.qty, minQty:10, purchasePrice:item.unitCost, salePrice:item.salePrice||item.unitCost, expiryDate:''});
+    } else {
+      const m = await dbGet('meds', item.medId);
+      m.qty = (+m.qty)+item.qty;
+      m.purchasePrice = item.unitCost;
+      await dbPut('meds', m);
+    }
+  }
+  const purchase = {
+    supplierId, date:new Date().toISOString(),
+    invoiceNo: await getNextNumber('nextPurchaseNo', 1),
+    items: purchaseCart.map(i=>({name:i.name, qty:i.qty, unitCost:i.unitCost, subtotal:i.qty*i.unitCost})),
+    amount: total, note:''
+  };
+  await dbPut('purchases', purchase);
+  showToast('✅ تم حفظ فاتورة الشراء وتحديث المخزون');
+  purchaseCart=[];
+  openSupplierStatement(supplierId); renderSuppliers();
+}
+function openSupplierPaymentForm(supplierId){
+  openModal(`
+    <h3>تسجيل دفعة للمورد</h3>
+    <div class="form-grid">
+      <div class="field"><label>المبلغ المدفوع (ر.ي) *</label><input id="f_spayAmount" type="number" min="0" step="0.01"></div>
+      <div class="field" style="grid-column:1/-1;"><label>ملاحظة</label><input id="f_spayNote"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="openSupplierStatement(${supplierId})">رجوع</button>
+      <button class="btn btn-primary" onclick="saveSupplierPayment(${supplierId})">حفظ الدفعة</button>
+    </div>`);
+}
+async function saveSupplierPayment(supplierId){
+  const amount = +document.getElementById('f_spayAmount').value;
+  if(!amount || amount<=0){ showToast('⚠️ أدخل مبلغًا صحيحًا'); return; }
+  await dbPut('supplierPayments', {supplierId, date:new Date().toISOString(), amount, note:document.getElementById('f_spayNote').value.trim()});
+  showToast('✅ تم تسجيل الدفعة'); openSupplierStatement(supplierId); renderSuppliers();
+}
+async function printPurchaseInvoice(id){
+  const p = await dbGet('purchases', id);
+  const s = await dbGet('suppliers', p.supplierId);
+  const rows = (p.items||[]).map((i,idx)=>`<tr style="background:${idx%2?'#FAF7F2':'#fff'};"><td style="padding:9px 8px;">${idx+1}</td><td style="padding:9px 8px;">${i.name}</td><td style="padding:9px 8px;text-align:center;">${i.qty}</td><td style="padding:9px 8px;text-align:center;">${fmt(i.unitCost)}</td><td style="padding:9px 8px;text-align:center;font-weight:700;">${fmt(i.subtotal)}</td></tr>`).join('');
+  document.getElementById('print-area').innerHTML = `
+    <div style="font-family:Tajawal,sans-serif;direction:rtl;max-width:720px;margin:0 auto;padding:16px;color:#1B2523;">
+      <div style="display:flex;justify-content:space-between;align-items:center;background:#0E4749;border-radius:14px;padding:16px 20px;margin-bottom:18px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:44px;height:44px;border-radius:12px;background:#C9A227;display:flex;align-items:center;justify-content:center;font-size:22px;">🏥</div>
+          <div>
+            <div style="color:#fff;font-weight:800;font-size:16px;">عيادة غزة</div>
+            <div style="color:#CFE3E1;font-size:11.5px;">د. عبد الحميد كعيبة</div>
+          </div>
+        </div>
+        <div style="text-align:left;color:#fff;">
+          <div style="font-size:12px;opacity:.85;">فاتورة شراء</div>
+          <div style="font-size:19px;font-weight:800;">#${p.invoiceNo||p.id}</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;background:#F1EBDD;border-radius:10px;padding:10px 16px;font-size:13px;margin-bottom:16px;">
+        <div><span style="color:#4B5A57;">المورد:</span> <b>${s?.name||'—'}</b></div>
+        <div><span style="color:#4B5A57;">التاريخ:</span> <b>${new Date(p.date).toLocaleString('ar-EG')}</b></div>
+      </div>
+      ${rows ? `<table style="width:100%;border-collapse:collapse;font-size:13px;border:1px solid #eee;border-radius:10px;overflow:hidden;">
+        <thead><tr style="background:#0E4749;color:#fff;"><th style="padding:9px 8px;text-align:right;">#</th><th style="padding:9px 8px;text-align:right;">الصنف</th><th style="padding:9px 8px;">الكمية</th><th style="padding:9px 8px;">سعر الوحدة</th><th style="padding:9px 8px;">الإجمالي</th></tr></thead>
+        <tbody>${rows}</tbody></table>` : ''}
+      <div style="margin-top:16px;text-align:left;font-size:17px;font-weight:800;color:#0E4749;">الإجمالي: ${fmt(p.amount)} ر.ي</div>
+      <div style="margin-top:36px;display:flex;justify-content:space-between;font-size:12.5px;color:#555;">
+        <div>توقيع المورد: ______________</div>
+        <div>ختم العيادة</div>
+      </div>
+      <div style="margin-top:18px;text-align:center;font-size:11px;color:#999;border-top:1px dashed #ccc;padding-top:8px;">تصميم: د.ص/ أحمد كعيبة</div>
+    </div>`;
+  showToast('🖨 في نافذة الطباعة اختر "حفظ كـ PDF" لتصدير الفاتورة');
+  setTimeout(()=>window.print(), 300);
+}
+async function deletePurchase(id, supplierId){
+  if(!confirm('حذف فاتورة الشراء هذه؟ (لن يتم عكس الكميات المضافة للمخزون تلقائيًا)')) return;
+  await dbDelete('purchases', id); openSupplierStatement(supplierId); renderSuppliers();
+}
+async function deleteSupplierPayment(id, supplierId){
+  if(!confirm('حذف هذه الدفعة؟')) return;
+  await dbDelete('supplierPayments', id); openSupplierStatement(supplierId); renderSuppliers();
+}
+
+/* ---------- إرجاع بضاعة للمورد ---------- */
+let returnCart = [];
+let returnSearchQuery = '';
+let returnSupplierId = null;
+
+function openReturnForm(supplierId){
+  returnCart = [];
+  returnSearchQuery = '';
+  returnSupplierId = supplierId;
+  renderReturnForm();
+}
+async function renderReturnForm(){
+  const meds = await dbGetAll('meds');
+  const results = returnSearchQuery ? meds.filter(m=>(m.name.includes(returnSearchQuery)||(m.barcode||'').includes(returnSearchQuery)) && m.qty>0).slice(0,6) : [];
+  const total = returnCart.reduce((a,i)=>a+i.qty*i.unitCost,0);
+  openModal(`
+    <h3>↩ إرجاع بضاعة للمورد</h3>
+    <p class="muted" style="font-size:12px;">يتم اختيار الأصناف من المخزون الحالي فقط، وستُخصم الكمية المُرجعة منه تلقائيًا.</p>
+    <div class="search-box"><span class="ic">🔎</span><input id="returnSearch" placeholder="ابحث عن دواء من المخزون..." value="${returnSearchQuery}"></div>
+    ${results.length ? `<div style="margin-top:8px;">${results.map(m=>`
+      <div class="cart-row"><div class="name">${m.name} <span class="muted" style="font-weight:400;">(متوفر: ${m.qty})</span></div><button class="btn btn-sm btn-primary" onclick="addReturnItem(${m.id})">إضافة</button></div>`).join('')}</div>` : (returnSearchQuery?`<div class="empty" style="padding:10px;">لا توجد نتائج</div>`:'')}
+    <div id="returnCartWrap">
+      ${returnCart.length ? returnCart.map((it,idx)=>`
+        <div class="cart-row">
+          <div class="name">${it.name}</div>
+          <div class="qty-ctrl"><button onclick="returnQty(${idx},-1)">−</button><span>${it.qty}</span><button onclick="returnQty(${idx},1)">+</button></div>
+          <div class="num-mono" style="width:80px;">${fmt(it.unitCost)}/وحدة</div>
+          <button class="btn btn-sm btn-danger" onclick="returnRemove(${idx})">حذف</button>
+        </div>`).join('') : `<div class="empty" style="padding:10px;">لم تتم إضافة أصناف بعد</div>`}
+    </div>
+    <div class="field" style="margin-top:8px;"><label>سبب الإرجاع (اختياري)</label><input id="f_returnNote" placeholder="مثال: أدوية منتهية الصلاحية"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px dashed var(--sand-200);">
+      <div>إجمالي الإرجاع: <b class="num-mono">${fmt(total)} ر.ي</b></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-ghost" onclick="openSupplierStatement(${returnSupplierId})">إلغاء</button>
+        <button class="btn btn-primary" onclick="saveReturn()">✔ حفظ الإرجاع</button>
+      </div>
+    </div>
+  `);
+  document.getElementById('returnSearch').oninput = e=>{ returnSearchQuery=e.target.value; renderReturnForm(); };
+}
+async function addReturnItem(medId){
+  const m = await dbGet('meds', medId);
+  const existing = returnCart.find(i=>i.medId===medId);
+  if(existing){ if(existing.qty<m.qty) existing.qty++; else showToast('⚠️ لا يمكن إرجاع أكثر من الكمية المتوفرة'); }
+  else returnCart.push({medId, name:m.name, qty:1, unitCost:m.purchasePrice||0, maxQty:m.qty});
+  returnSearchQuery=''; renderReturnForm();
+}
+function returnQty(idx, delta){
+  const it = returnCart[idx];
+  const newQty = it.qty+delta;
+  if(newQty<1){ returnCart.splice(idx,1); }
+  else if(newQty>it.maxQty){ showToast('⚠️ لا يمكن إرجاع أكثر من الكمية المتوفرة في المخزون'); return; }
+  else it.qty = newQty;
+  renderReturnForm();
+}
+function returnRemove(idx){ returnCart.splice(idx,1); renderReturnForm(); }
+
+async function saveReturn(){
+  if(!returnCart.length){ showToast('⚠️ أضف صنفًا واحدًا على الأقل'); return; }
+  const supplierId = returnSupplierId;
+  const total = returnCart.reduce((a,i)=>a+i.qty*i.unitCost,0);
+  for(const item of returnCart){
+    const m = await dbGet('meds', item.medId);
+    m.qty = Math.max(0, (+m.qty)-item.qty);
+    await dbPut('meds', m);
+  }
+  const ret = {
+    supplierId, date:new Date().toISOString(),
+    invoiceNo: await getNextNumber('nextReturnNo', 1),
+    items: returnCart.map(i=>({name:i.name, qty:i.qty, unitCost:i.unitCost, subtotal:i.qty*i.unitCost})),
+    amount: total, note: document.getElementById('f_returnNote').value.trim()
+  };
+  await dbPut('supplierReturns', ret);
+  showToast('✅ تم تسجيل إرجاع البضاعة وخصمها من المخزون');
+  returnCart=[];
+  openSupplierStatement(supplierId); renderSuppliers();
+}
+async function deleteSupplierReturn(id, supplierId){
+  if(!confirm('حذف سجل الإرجاع هذا؟ (لن تتم إعادة الكمية للمخزون تلقائيًا)')) return;
+  await dbDelete('supplierReturns', id);
+  showToast('🗑️ تم حذف سجل الإرجاع'); openSupplierStatement(supplierId); renderSuppliers();
+}
+async function printReturnNote(id){
+  const r = await dbGet('supplierReturns', id);
+  const s = await dbGet('suppliers', r.supplierId);
+  const rows = (r.items||[]).map((i,idx)=>`<tr style="background:${idx%2?'#FAF7F2':'#fff'};"><td style="padding:9px 8px;">${idx+1}</td><td style="padding:9px 8px;">${i.name}</td><td style="padding:9px 8px;text-align:center;">${i.qty}</td><td style="padding:9px 8px;text-align:center;">${fmt(i.unitCost)}</td><td style="padding:9px 8px;text-align:center;font-weight:700;">${fmt(i.subtotal)}</td></tr>`).join('');
+  document.getElementById('print-area').innerHTML = `
+    <div style="font-family:Tajawal,sans-serif;direction:rtl;max-width:720px;margin:0 auto;padding:16px;color:#1B2523;">
+      <div style="display:flex;justify-content:space-between;align-items:center;background:#B3261E;border-radius:14px;padding:16px 20px;margin-bottom:18px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:44px;height:44px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;">↩</div>
+          <div><div style="color:#fff;font-weight:800;font-size:16px;">عيادة غزة</div><div style="color:#F8DEDC;font-size:11.5px;">إشعار إرجاع بضاعة للمورد</div></div>
+        </div>
+        <div style="text-align:left;color:#fff;"><div style="font-size:12px;opacity:.85;">إشعار إرجاع</div><div style="font-size:19px;font-weight:800;">#${r.invoiceNo||r.id}</div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;background:#F1EBDD;border-radius:10px;padding:10px 16px;font-size:13px;margin-bottom:16px;">
+        <div><span style="color:#4B5A57;">المورد:</span> <b>${s?.name||'—'}</b></div>
+        <div><span style="color:#4B5A57;">التاريخ:</span> <b>${new Date(r.date).toLocaleString('ar-EG')}</b></div>
+      </div>
+      ${rows ? `<table style="width:100%;border-collapse:collapse;font-size:13px;border:1px solid #eee;border-radius:10px;overflow:hidden;">
+        <thead><tr style="background:#B3261E;color:#fff;"><th style="padding:9px 8px;">#</th><th style="padding:9px 8px;">الصنف</th><th style="padding:9px 8px;">الكمية</th><th style="padding:9px 8px;">سعر الوحدة</th><th style="padding:9px 8px;">الإجمالي</th></tr></thead>
+        <tbody>${rows}</tbody></table>` : ''}
+      ${r.note?`<div style="margin-top:12px;font-size:13px;"><b>سبب الإرجاع:</b> ${r.note}</div>`:''}
+      <div style="margin-top:16px;text-align:left;font-size:17px;font-weight:800;color:#B3261E;">إجمالي المرتجع: ${fmt(r.amount)} ر.ي</div>
+      <div style="margin-top:36px;display:flex;justify-content:space-between;font-size:12.5px;color:#555;">
+        <div>توقيع المورد (استلام المرتجع): ______________</div>
+        <div>ختم العيادة</div>
+      </div>
+      <div style="margin-top:18px;text-align:center;font-size:11px;color:#999;border-top:1px dashed #ccc;padding-top:8px;">تصميم: د.ص/ أحمد كعيبة</div>
+    </div>`;
+  showToast('🖨 في نافذة الطباعة اختر "حفظ كـ PDF" لتصدير الإشعار');
+  setTimeout(()=>window.print(), 300);
+}
+
+/* =====================================================================
+   التقارير
+   ===================================================================== */
+let reportTab = 'sales';
+async function renderReports(){
+  const el = document.getElementById('view-reports');
+  el.innerHTML = `
+    <div class="card" style="background:linear-gradient(135deg,var(--teal-700),var(--teal-900));color:#fff;">
+      <div class="card-head" style="align-items:center;">
+        <div>
+          <h2 style="color:#fff;">📄 تقرير شامل لكل بيانات النظام</h2>
+          <span class="hint" style="color:#CFE3E1;">مخزون، ديون عملاء وموردين، مبيعات، مشتريات، مرتجعات، وملخص مالي كامل — بتنسيق احترافي جاهز للطباعة أو حفظه PDF</span>
+        </div>
+        <button class="btn btn-gold" onclick="exportFullReport()">🖨 إنشاء وتصدير التقرير الشامل</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${['sales','topsell','inventory','expiry','debts','returns','custReturns'].map(t=>`<button class="btn btn-sm ${reportTab===t?'btn-primary':'btn-ghost'}" onclick="switchReport('${t}')">${({sales:'المبيعات',topsell:'الأكثر مبيعًا',inventory:'المخزون',expiry:'الصلاحية',debts:'الديون',returns:'مرتجعات الموردين',custReturns:'مرتجعات العملاء'})[t]}</button>`).join('')}
+        </div>
+      </div>
+      <div id="reportBody"></div>
+    </div>
+  `;
+  await renderReportBody();
+}
+function switchReport(t){ reportTab=t; renderReportBody(); }
+
+/* =====================================================================
+   التقرير الشامل لكل بيانات النظام (تصدير/طباعة PDF)
+   ===================================================================== */
+async function exportFullReport(){
+  showToast('⏳ جارٍ تجهيز التقرير الشامل...');
+  const [meds, customers, sales, payments, customerReturns, suppliers, purchases, supplierPayments, supplierReturns, patients, appointments, visits] = await Promise.all([
+    dbGetAll('meds'), dbGetAll('customers'), dbGetAll('sales'), dbGetAll('payments'), dbGetAll('customerReturns'),
+    dbGetAll('suppliers'), dbGetAll('purchases'), dbGetAll('supplierPayments'), dbGetAll('supplierReturns'),
+    dbGetAll('patients'), dbGetAll('appointments'), dbGetAll('visits')
+  ]);
+
+  const lowStock = meds.filter(m=>(+m.qty)<=(+m.minQty||10));
+  const expiring = meds.filter(m=>m.expiryDate && daysBetween(m.expiryDate)<=60);
+  const inventoryValue = meds.reduce((a,m)=>a+(+m.qty*+m.purchasePrice),0);
+  const totalSales = sales.reduce((a,s)=>a+(+s.total),0);
+  const medByKey = {}; meds.forEach(m=>medByKey[m.id]=m);
+  const totalProfit = sales.reduce((sum,s)=>{
+    const cost = s.items.reduce((a,it)=>{ const m = it.medId?medByKey[it.medId]:meds.find(x=>x.name===it.name); return a+(it.qty*(m?+m.purchasePrice:0)); },0);
+    return sum + (s.total-cost);
+  },0);
+  const custBalances = customers.map(c=>({c,bal:calcBalance(c.id,sales,payments,customerReturns)}));
+  const totalCustDebt = custBalances.reduce((a,b)=>a+Math.max(0,b.bal),0);
+  const supBalances = suppliers.map(s=>({s,bal:calcSupplierBalance(s.id,purchases,supplierPayments,supplierReturns)}));
+  const totalSupDebt = supBalances.reduce((a,b)=>a+Math.max(0,b.bal),0);
+  const totalPurchases = purchases.reduce((a,p)=>a+(+p.amount),0);
+
+  const sec = (title, inner, breakBefore=true) => `
+    <div class="${breakBefore?'pdf-break':''}" style="margin-bottom:20px;">
+      <h2 style="background:#0E4749;color:#fff;padding:10px 16px;border-radius:10px;font-size:16px;margin:0 0 12px;">${title}</h2>
+      ${inner}
+    </div>`;
+
+  const table = (headers, rows) => rows.length ? `
+    <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px;">
+      <thead><tr style="background:#F1EBDD;">${headers.map(h=>`<th style="padding:6px 8px;text-align:right;border-bottom:2px solid #0E4749;">${h}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(r=>`<tr>${r.map(c=>`<td style="padding:6px 8px;border-bottom:1px solid #eee;">${c}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table>` : `<div style="color:#999;font-size:12.5px;padding:8px 0;">لا توجد بيانات</div>`;
+
+  const kpi = (label,val) => `<div style="flex:1;min-width:140px;background:#FAF7F2;border-radius:10px;padding:12px 14px;"><div style="font-size:11px;color:#4B5A57;">${label}</div><div style="font-size:17px;font-weight:800;color:#0E4749;">${val}</div></div>`;
+
+  const html = `
+    <div style="font-family:Tajawal,sans-serif;direction:rtl;color:#1B2523;max-width:900px;margin:0 auto;">
+      <div style="text-align:center;padding:26px 10px;border-bottom:4px solid #C9A227;margin-bottom:24px;">
+        <div style="font-size:38px;">🏥</div>
+        <h1 style="margin:6px 0 2px;color:#0E4749;">عيادة غزة</h1>
+        <div style="color:#555;font-size:13px;">النظام الطبي والمحاسبي — د. عبد الحميد كعيبة</div>
+        <div style="color:#999;font-size:12px;margin-top:10px;">تقرير شامل لكل بيانات النظام — تم إنشاؤه بتاريخ ${new Date().toLocaleString('ar-EG')} ${currentUser?'بواسطة: '+currentUser.name:''}</div>
+      </div>
+
+      ${sec('📊 الملخص التنفيذي العام', `
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          ${kpi('عدد أصناف الأدوية', meds.length)}
+          ${kpi('قيمة المخزون', fmt(inventoryValue)+' ر.ي')}
+          ${kpi('أدوية تحت الحد الأدنى', lowStock.length)}
+          ${kpi('أدوية قرب الانتهاء/منتهية', expiring.length)}
+          ${kpi('إجمالي المبيعات', fmt(totalSales)+' ر.ي')}
+          ${kpi('إجمالي الأرباح (تقديري)', fmt(totalProfit)+' ر.ي')}
+          ${kpi('إجمالي المشتريات', fmt(totalPurchases)+' ر.ي')}
+          ${kpi('ديون العملاء المستحقة', fmt(totalCustDebt)+' ر.ي')}
+          ${kpi('ديون الموردين المستحقة', fmt(totalSupDebt)+' ر.ي')}
+          ${kpi('عدد العملاء', customers.length)}
+          ${kpi('عدد الموردين', suppliers.length)}
+          ${kpi('عدد المرضى المسجلين', patients.length)}
+        </div>`, false)}
+
+      ${sec('💊 المخزون — كل الأدوية', table(
+        ['الاسم','الباركود','الكمية','الحد الأدنى','سعر الشراء','سعر البيع','الصلاحية','الحالة'],
+        meds.map(m=>{
+          const days = m.expiryDate?daysBetween(m.expiryDate):null;
+          const status = days!==null&&days<0 ? 'منتهية' : days!==null&&days<=60 ? 'قرب الانتهاء' : ((+m.qty)<=(+m.minQty||10)?'نقص مخزون':'جيد');
+          return [m.name, m.barcode||'—', m.qty, m.minQty||10, fmt(m.purchasePrice), fmt(m.salePrice), m.expiryDate||'—', status];
+        })
+      ))}
+
+      ${sec('👥 ديون العملاء', table(
+        ['العميل','الهاتف','إجمالي الآجل','المدفوع','المرتجع','المتبقي'],
+        custBalances.map(({c,bal})=>{
+          const totalCredit = sales.filter(s=>s.customerId===c.id&&s.paymentType==='credit').reduce((a,s)=>a+(+s.total),0);
+          const totalPaid = payments.filter(p=>p.customerId===c.id).reduce((a,p)=>a+(+p.amount),0);
+          const totalRet = customerReturns.filter(r=>r.customerId===c.id).reduce((a,r)=>a+(+r.amount),0);
+          return [c.name, c.phone||'—', fmt(totalCredit), fmt(totalPaid), fmt(totalRet), fmt(bal)];
+        })
+      ))}
+
+      ${sec('🚚 ديون الموردين', table(
+        ['المورد','الهاتف','إجمالي المشتريات','المدفوع','المرتجع','المتبقي'],
+        supBalances.map(({s,bal})=>{
+          const totalPurch = purchases.filter(p=>p.supplierId===s.id).reduce((a,p)=>a+(+p.amount),0);
+          const totalPaid = supplierPayments.filter(p=>p.supplierId===s.id).reduce((a,p)=>a+(+p.amount),0);
+          const totalRet = supplierReturns.filter(r=>r.supplierId===s.id).reduce((a,r)=>a+(+r.amount),0);
+          return [s.name, s.phone||'—', fmt(totalPurch), fmt(totalPaid), fmt(totalRet), fmt(bal)];
+        })
+      ))}
+
+      ${sec('🧾 سجل المبيعات (آخر 100 فاتورة)', table(
+        ['رقم الفاتورة','التاريخ','العميل','الإجمالي','الدفع'],
+        sales.sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,100).map(s=>[
+          '#'+(s.invoiceNo||s.id), new Date(s.date).toLocaleDateString('ar-EG'), s.customerName, fmt(s.total), s.paymentType==='cash'?'نقدًا':'آجل'
+        ])
+      ))}
+
+      ${sec('📦 سجل المشتريات', table(
+        ['رقم الفاتورة','التاريخ','المورد','الإجمالي'],
+        purchases.sort((a,b)=>new Date(b.date)-new Date(a.date)).map(p=>[
+          '#'+(p.invoiceNo||p.id), new Date(p.date).toLocaleDateString('ar-EG'), suppliers.find(s=>s.id===p.supplierId)?.name||'—', fmt(p.amount)
+        ])
+      ))}
+
+      ${sec('↩ مرتجعات العملاء والموردين', `
+        <div style="font-weight:700;font-size:13px;margin-bottom:6px;">مرتجعات من العملاء</div>
+        ${table(['رقم الإشعار','التاريخ','العميل','الإجمالي'], customerReturns.map(r=>['#'+(r.invoiceNo||r.id), new Date(r.date).toLocaleDateString('ar-EG'), customers.find(c=>c.id===r.customerId)?.name||'—', fmt(r.amount)]))}
+        <div style="font-weight:700;font-size:13px;margin:14px 0 6px;">مرتجعات إلى الموردين</div>
+        ${table(['رقم الإشعار','التاريخ','المورد','الإجمالي'], supplierReturns.map(r=>['#'+(r.invoiceNo||r.id), new Date(r.date).toLocaleDateString('ar-EG'), suppliers.find(s=>s.id===r.supplierId)?.name||'—', fmt(r.amount)]))}
+      `)}
+
+      ${patients.length ? sec('🩺 العيادة — المرضى والمواعيد', `
+        <div style="font-weight:700;font-size:13px;margin-bottom:6px;">المرضى المسجّلون (${patients.length})</div>
+        ${table(['الاسم','الهاتف','العمر','الجنس'], patients.map(p=>[p.name, p.phone||'—', p.age||'—', p.gender||'—']))}
+        <div style="font-weight:700;font-size:13px;margin:14px 0 6px;">المواعيد (${appointments.length})</div>
+        ${table(['المريض','التاريخ','السبب','الحالة'], appointments.sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,60).map(a=>[a.patientName, new Date(a.date).toLocaleString('ar-EG'), a.reason||'—', a.status==='done'?'تم':a.status==='cancelled'?'ملغى':'مجدول']))}
+      `) : ''}
+
+      <div style="margin-top:30px;text-align:center;font-size:11px;color:#999;border-top:1px dashed #ccc;padding-top:10px;">
+        عيادة غزة — د. عبد الحميد كعيبة — تصميم: د.ص/ أحمد كعيبة
+      </div>
+    </div>
+  `;
+  document.getElementById('print-area').innerHTML = html;
+  showToast('🖨 في نافذة الطباعة اختر "حفظ كـ PDF" لتصدير التقرير الكامل');
+  setTimeout(()=>window.print(), 400);
+}
+async function renderReportBody(){
+  const body = document.getElementById('reportBody');
+  if(reportTab==='sales'){
+    const sales = await dbGetAll('sales');
+    const total = sales.reduce((a,s)=>a+(+s.total),0);
+    body.innerHTML = `
+      <div class="card-head"><h2>تقرير المبيعات</h2><div>
+        <button class="btn btn-sm btn-ghost" onclick="exportCSV('sales')">⬇ تصدير Excel</button>
+        <button class="btn btn-sm btn-ghost" onclick="printReport('sales')">🖨 طباعة PDF</button>
+      </div></div>
+      <table><thead><tr><th>التاريخ</th><th>العميل</th><th>الأصناف</th><th>الخصم</th><th>الإجمالي</th><th>الدفع</th><th></th></tr></thead><tbody>
+      ${sales.sort((a,b)=>new Date(b.date)-new Date(a.date)).map(s=>`<tr><td class="muted">${new Date(s.date).toLocaleString('ar-EG')}</td><td>${s.customerName}</td><td class="muted">${s.items.length}</td><td class="num-mono">${fmt(s.discount)}</td><td class="num-mono">${fmt(s.total)}</td><td><span class="tag ${s.paymentType==='cash'?'tag-green':'tag-red'}">${s.paymentType==='cash'?'نقدًا':'آجل'}</span></td><td><button class="btn btn-sm btn-danger" onclick="deleteSale(${s.id})">حذف</button></td></tr>`).join('') || `<tr><td colspan="7" class="empty">لا توجد بيانات</td></tr>`}
+      </tbody></table>
+      <div style="margin-top:12px;font-weight:800;">إجمالي المبيعات: ${fmt(total)} ر.ي</div>
+      <p class="muted" style="font-size:11.5px;margin-top:6px;">* حذف الفاتورة يُرجع الكميات المباعة تلقائيًا إلى المخزون، ويُزيل الدين المرتبط بها إن وُجد.</p>
+    `;
+  }
+  if(reportTab==='topsell'){
+    const sales = await dbGetAll('sales');
+    const agg = {};
+    sales.forEach(s=> s.items.forEach(it=>{
+      if(!agg[it.name]) agg[it.name] = {name:it.name, qty:0, revenue:0};
+      agg[it.name].qty += it.qty;
+      agg[it.name].revenue += it.subtotal;
+    }));
+    const list = Object.values(agg).sort((a,b)=>b.qty-a.qty);
+    body.innerHTML = `
+      <div class="card-head"><h2>الأدوية الأكثر مبيعًا</h2><div>
+        <button class="btn btn-sm btn-ghost" onclick="exportCSV('topsell')">⬇ تصدير Excel</button>
+        <button class="btn btn-sm btn-ghost" onclick="printReport('topsell')">🖨 طباعة PDF</button>
+      </div></div>
+      <table><thead><tr><th>#</th><th>الدواء</th><th>الكمية المباعة</th><th>إجمالي الإيراد</th></tr></thead><tbody>
+      ${list.map((m,i)=>`<tr><td class="muted num-mono">${i+1}</td><td>${m.name}</td><td class="num-mono" style="font-weight:800;">${m.qty}</td><td class="num-mono">${fmt(m.revenue)}</td></tr>`).join('') || `<tr><td colspan="4" class="empty">لا توجد بيانات مبيعات بعد</td></tr>`}
+      </tbody></table>
+      ${list.length ? `<p class="muted" style="font-size:11.5px;margin-top:8px;">💡 آخر الترتيب (الأقل مبيعًا): ${list.slice(-3).reverse().map(m=>m.name).join('، ')}</p>` : ''}
+    `;
+  }
+  if(reportTab==='inventory'){
+    const meds = await dbGetAll('meds');
+    const value = meds.reduce((a,m)=>a+(+m.qty*+m.purchasePrice),0);
+    body.innerHTML = `
+      <div class="card-head"><h2>تقرير المخزون</h2><div>
+        <button class="btn btn-sm btn-ghost" onclick="exportCSV('inventory')">⬇ تصدير Excel</button>
+        <button class="btn btn-sm btn-ghost" onclick="printReport('inventory')">🖨 طباعة PDF</button>
+      </div></div>
+      <table><thead><tr><th>الدواء</th><th>الكمية</th><th>سعر الشراء</th><th>سعر البيع</th><th>القيمة الإجمالية</th></tr></thead><tbody>
+      ${meds.map(m=>`<tr><td>${m.name}</td><td class="num-mono">${m.qty}</td><td class="num-mono">${fmt(m.purchasePrice)}</td><td class="num-mono">${fmt(m.salePrice)}</td><td class="num-mono">${fmt(m.qty*m.purchasePrice)}</td></tr>`).join('') || `<tr><td colspan="5" class="empty">لا توجد بيانات</td></tr>`}
+      </tbody></table>
+      <div style="margin-top:12px;font-weight:800;">القيمة الإجمالية للمخزون (بسعر الشراء): ${fmt(value)} ر.ي</div>
+    `;
+  }
+  if(reportTab==='expiry'){
+    const meds = (await dbGetAll('meds')).filter(m=>m.expiryDate).sort((a,b)=>new Date(a.expiryDate)-new Date(b.expiryDate));
+    body.innerHTML = `
+      <div class="card-head"><h2>تقرير الصلاحية</h2><div>
+        <button class="btn btn-sm btn-ghost" onclick="exportCSV('expiry')">⬇ تصدير Excel</button>
+        <button class="btn btn-sm btn-ghost" onclick="printReport('expiry')">🖨 طباعة PDF</button>
+      </div></div>
+      <table><thead><tr><th>الدواء</th><th>الكمية</th><th>تاريخ الصلاحية</th><th>الحالة</th></tr></thead><tbody>
+      ${meds.map(m=>{const d=daysBetween(m.expiryDate); return `<tr><td>${m.name}</td><td class="num-mono">${m.qty}</td><td class="num-mono">${m.expiryDate}</td><td>${d<0?`<span class="tag tag-red">منتهية</span>`:d<=60?`<span class="tag tag-gold">قرب الانتهاء</span>`:`<span class="tag tag-green">جيدة</span>`}</td></tr>`;}).join('') || `<tr><td colspan="4" class="empty">لا توجد بيانات</td></tr>`}
+      </tbody></table>
+    `;
+  }
+  if(reportTab==='debts'){
+    const [customers, sales, payments] = await Promise.all([dbGetAll('customers'),dbGetAll('sales'),dbGetAll('payments')]);
+    const rows = customers.map(c=>({c, credit:sales.filter(s=>s.customerId===c.id&&s.paymentType==='credit').reduce((a,s)=>a+(+s.total),0), paid:payments.filter(p=>p.customerId===c.id).reduce((a,p)=>a+(+p.amount),0)}));
+    const totalDebt = rows.reduce((a,r)=>a+Math.max(0,r.credit-r.paid),0);
+    body.innerHTML = `
+      <div class="card-head"><h2>تقرير ديون العملاء</h2><div>
+        <button class="btn btn-sm btn-ghost" onclick="exportCSV('debts')">⬇ تصدير Excel</button>
+        <button class="btn btn-sm btn-ghost" onclick="printReport('debts')">🖨 طباعة PDF</button>
+      </div></div>
+      <table><thead><tr><th>العميل</th><th>الهاتف</th><th>إجمالي الآجل</th><th>المدفوع</th><th>المتبقي</th></tr></thead><tbody>
+      ${rows.map(r=>`<tr><td>${r.c.name}</td><td class="muted num-mono">${r.c.phone||'—'}</td><td class="num-mono">${fmt(r.credit)}</td><td class="num-mono">${fmt(r.paid)}</td><td class="num-mono" style="font-weight:800;color:${r.credit-r.paid>0?'var(--red-600)':'var(--green-600)'};">${fmt(r.credit-r.paid)}</td></tr>`).join('') || `<tr><td colspan="5" class="empty">لا توجد بيانات</td></tr>`}
+      </tbody></table>
+      <div style="margin-top:12px;font-weight:800;">إجمالي الديون المستحقة: ${fmt(totalDebt)} ر.ي</div>
+    `;
+  }
+  if(reportTab==='returns'){
+    const [returns, suppliers] = await Promise.all([dbGetAll('supplierReturns'), dbGetAll('suppliers')]);
+    const supName = id => suppliers.find(s=>s.id===id)?.name || '—';
+    const total = returns.reduce((a,r)=>a+(+r.amount),0);
+    body.innerHTML = `
+      <div class="card-head"><h2>تقرير مرتجعات الموردين</h2><div>
+        <button class="btn btn-sm btn-ghost" onclick="exportCSV('returns')">⬇ تصدير Excel</button>
+        <button class="btn btn-sm btn-ghost" onclick="printReport('returns')">🖨 طباعة PDF</button>
+      </div></div>
+      <table><thead><tr><th>رقم الإشعار</th><th>التاريخ</th><th>المورد</th><th>الأصناف</th><th>السبب</th><th>الإجمالي</th><th></th></tr></thead><tbody>
+      ${returns.sort((a,b)=>new Date(b.date)-new Date(a.date)).map(r=>`<tr><td class="num-mono">#${r.invoiceNo||r.id}</td><td class="muted">${new Date(r.date).toLocaleString('ar-EG')}</td><td>${supName(r.supplierId)}</td><td class="muted">${(r.items||[]).length}</td><td class="muted">${r.note||'—'}</td><td class="num-mono">${fmt(r.amount)}</td><td style="white-space:nowrap;"><button class="btn btn-sm btn-ghost" onclick="viewReturnStatement(${r.id})">📋 كشف بيان</button></td></tr>`).join('') || `<tr><td colspan="7" class="empty">لا توجد بيانات</td></tr>`}
+      </tbody></table>
+      <div style="margin-top:12px;font-weight:800;">إجمالي المرتجعات: ${fmt(total)} ر.ي</div>
+    `;
+  }
+  if(reportTab==='custReturns'){
+    const [returns, customers] = await Promise.all([dbGetAll('customerReturns'), dbGetAll('customers')]);
+    const custName = id => customers.find(c=>c.id===id)?.name || '—';
+    const total = returns.reduce((a,r)=>a+(+r.amount),0);
+    body.innerHTML = `
+      <div class="card-head"><h2>تقرير مرتجعات العملاء</h2><div>
+        <button class="btn btn-sm btn-ghost" onclick="exportCSV('custReturns')">⬇ تصدير Excel</button>
+        <button class="btn btn-sm btn-ghost" onclick="printReport('custReturns')">🖨 طباعة PDF</button>
+      </div></div>
+      <table><thead><tr><th>رقم الإشعار</th><th>التاريخ</th><th>العميل</th><th>الأصناف</th><th>السبب</th><th>الإجمالي</th><th></th></tr></thead><tbody>
+      ${returns.sort((a,b)=>new Date(b.date)-new Date(a.date)).map(r=>`<tr><td class="num-mono">#${r.invoiceNo||r.id}</td><td class="muted">${new Date(r.date).toLocaleString('ar-EG')}</td><td>${custName(r.customerId)}</td><td class="muted">${(r.items||[]).length}</td><td class="muted">${r.note||'—'}</td><td class="num-mono">${fmt(r.amount)}</td><td style="white-space:nowrap;"><button class="btn btn-sm btn-ghost" onclick="viewCustomerReturnStatement(${r.id})">📋 كشف بيان</button></td></tr>`).join('') || `<tr><td colspan="7" class="empty">لا توجد بيانات</td></tr>`}
+      </tbody></table>
+      <div style="margin-top:12px;font-weight:800;">إجمالي مرتجعات العملاء: ${fmt(total)} ر.ي</div>
+    `;
+  }
+}
+async function viewReturnStatement(id){
+  const r = await dbGet('supplierReturns', id);
+  const s = await dbGet('suppliers', r.supplierId);
+  const rows = (r.items||[]).map((i,idx)=>`<tr><td>${idx+1}</td><td>${i.name}</td><td class="num-mono">${i.qty}</td><td class="num-mono">${fmt(i.unitCost)}</td><td class="num-mono">${fmt(i.subtotal)}</td></tr>`).join('');
+  openModal(`
+    <h3>📋 كشف بيان إرجاع — #${r.invoiceNo||r.id}</h3>
+    <div class="muted" style="font-size:12.5px;margin-bottom:10px;">المورد: <b>${s?.name||'—'}</b> — التاريخ: ${new Date(r.date).toLocaleString('ar-EG')}</div>
+    ${r.note?`<div class="tag tag-gold" style="display:block;padding:8px 12px;border-radius:10px;margin-bottom:10px;">سبب الإرجاع: ${r.note}</div>`:''}
+    ${rows ? `<table><thead><tr><th>#</th><th>الصنف</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>${rows}</tbody></table>` : `<div class="empty">لا توجد أصناف مسجّلة</div>`}
+    <div style="margin-top:12px;font-size:15px;font-weight:800;color:var(--red-600);">إجمالي المرتجع: ${fmt(r.amount)} ر.ي</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">إغلاق</button>
+      <button class="btn btn-gold" onclick="printReturnNote(${r.id})">🖨 طباعة / تصدير PDF</button>
+    </div>
+  `);
+}
+function tableToRows(){
+  const t = document.querySelector('#reportBody table');
+  if(!t) return '';
+  const headerCells = [...t.querySelectorAll('thead th')];
+  const skipIdx = headerCells.map((th,i)=> th.textContent.trim()==='' ? i : -1).filter(i=>i>=0);
+  const rows = [...t.querySelectorAll('tr')].map(tr=>
+    [...tr.children].filter((td,i)=>!skipIdx.includes(i)).map(td=>'"'+td.textContent.trim().replace(/"/g,'""')+'"').join(',')
+  );
+  return rows.join('\n');
+}
+function exportCSV(name){
+  const csv = tableToRows();
+  if(!csv){ showToast('⚠️ لا توجد بيانات لتصديرها'); return; }
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `تقرير-${name}-${todayISO()}.csv`;
+  a.click();
+  showToast('✅ تم تصدير الملف بصيغة Excel (CSV)');
+}
+function printReport(name){
+  const clone = document.getElementById('reportBody').cloneNode(true);
+  clone.querySelectorAll('button').forEach(b=>b.remove());
+  document.getElementById('print-area').innerHTML = `<div style="font-family:Tajawal,sans-serif;direction:rtl;"><h2>🏥 عيادة غزة</h2>${clone.innerHTML}<div style="margin-top:20px;text-align:center;font-size:11px;color:#999;">تصميم: د.ص/ أحمد كعيبة</div></div>`;
+  showToast('🖨 في نافذة الطباعة اختر "حفظ كـ PDF" لتصدير التقرير');
+  setTimeout(()=>window.print(), 250);
+}
+
+/* =====================================================================
+   الإعدادات — الأمان، النسخ الاحتياطي
+   ===================================================================== */
+async function renderSettings(){
+  const el = document.getElementById('view-settings');
+  const isAdmin = currentUser?.role==='admin';
+  const users = isAdmin ? await dbGetAll('users') : [];
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-head"><h2>🔒 رمزي الشخصي</h2><span class="hint">${currentUser?.name||''} — ${ROLE_LABELS[currentUser?.role]||''}</span></div>
+      <div class="form-grid">
+        <div class="field"><label>الرمز الجديد (4-10 أرقام)</label><input id="f_newpin" maxlength="10" type="password"></div>
+        <div class="field"><label>تأكيد الرمز</label><input id="f_newpin2" maxlength="10" type="password"></div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:12px;" onclick="changePin()">حفظ الرمز الجديد</button>
+    </div>
+
+    ${isAdmin ? `
+    <div class="card">
+      <div class="card-head"><h2>👥 إدارة المستخدمين والصلاحيات</h2><button class="btn btn-sm btn-primary" onclick="openModal(userFormHTML())">＋ إضافة مستخدم</button></div>
+      ${users.length ? `<table><thead><tr><th>الاسم</th><th>الصلاحية</th><th>الرمز</th><th></th></tr></thead><tbody>
+        ${users.map(u=>`<tr>
+          <td><b>${u.name}</b></td>
+          <td><span class="tag ${u.role==='admin'?'tag-gold':u.role==='pharmacist'?'tag-teal':u.role==='nurse'?'tag-red':'tag-green'}">${ROLE_LABELS[u.role]||u.role}</span></td>
+          <td class="num-mono muted">••••</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm btn-ghost" onclick="editUser(${u.id})">تعديل</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteUser(${u.id})">حذف</button>
+          </td>
+        </tr>`).join('')}
+      </tbody></table>` : `<div class="empty">لا يوجد مستخدمون</div>`}
+      <p class="muted" style="font-size:11.5px;margin-top:8px;">
+        <b>مدير:</b> صلاحية كاملة على كل الأقسام. <b>صيدلي:</b> العيادة، الصيدلية، المبيعات، العملاء، الموردين، التقارير. <b>محاسب:</b> المبيعات، العملاء، الموردين، التقارير، الإعدادات. <b>ممرض:</b> لوحة التحكم والعيادة فقط (المرضى، المواعيد، الزيارات، سجل الطوارئ).
+      </p>
+    </div>` : ''}
+
+    <div class="card">
+      <div class="card-head"><h2>📲 تثبيت التطبيق</h2></div>
+      <p class="muted" style="font-size:13px;">ثبّت التطبيق كأيقونة مستقلة على شاشة هاتفك الرئيسية (بدون شريط عنوان المتصفح).</p>
+      <button class="btn btn-gold" id="installAppBtn" style="display:${deferredInstallPrompt?'inline-flex':'none'};" onclick="triggerInstall()">📲 تثبيت على الشاشة الرئيسية</button>
+      <p class="muted" style="font-size:11.5px;margin-top:8px;">إذا لم يظهر الزر، استخدم قائمة المتصفح ⋮ ← "إضافة إلى الشاشة الرئيسية" يدويًا.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>💾 النسخ الاحتياطي والاستعادة</h2></div>
+      <p class="muted" style="font-size:13px;">احتفظ بنسخة احتياطية من جميع بياناتك (الأدوية، العملاء، المبيعات، الديون) بصيغة ملف JSON، ويمكنك استعادتها لاحقًا على أي جهاز.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-gold" onclick="backupData()">⬇ تنزيل نسخة احتياطية</button>
+        <label class="btn btn-ghost" style="cursor:pointer;">⬆ استعادة من ملف
+          <input type="file" accept="application/json" style="display:none;" onchange="restoreData(event)">
+        </label>
+      </div>
+    </div>
+
+    ${isAdmin ? `
+    <div class="card">
+      <div class="card-head"><h2>⚠️ منطقة الخطر</h2></div>
+      <p class="muted" style="font-size:13px;">حذف جميع البيانات نهائيًا من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.</p>
+      <button class="btn btn-danger" onclick="wipeData()">حذف جميع البيانات</button>
+    </div>` : ''}
+
+    <div class="card" style="text-align:center;background:var(--sand-200);box-shadow:none;">
+      <div style="font-weight:800;color:var(--teal-900);">🏥 عيادة غزة — النظام الطبي والمحاسبي</div>
+      <div class="muted" style="font-size:12.5px;margin-top:4px;">د. عبد الحميد كعيبة</div>
+      <div class="muted" style="font-size:11.5px;margin-top:2px;">تصميم: د.ص/ أحمد كعيبة</div>
+    </div>
+  `;
+}
+function userFormHTML(u){
+  return `
+    <h3>${u?'تعديل مستخدم':'إضافة مستخدم جديد'}</h3>
+    <div class="form-grid">
+      <div class="field" style="grid-column:1/-1;"><label>الاسم *</label><input id="f_uname" value="${u?.name||''}"></div>
+      <div class="field"><label>الصلاحية *</label>
+        <select id="f_urole">
+          <option value="admin" ${u?.role==='admin'?'selected':''}>مدير (صلاحية كاملة)</option>
+          <option value="pharmacist" ${u?.role==='pharmacist'?'selected':''}>صيدلي</option>
+          <option value="accountant" ${u?.role==='accountant'?'selected':''}>محاسب</option>
+          <option value="nurse" ${u?.role==='nurse'?'selected':''}>ممرض</option>
+        </select>
+      </div>
+      <div class="field"><label>رمز الدخول (4-10 أرقام) *</label><input id="f_upin" maxlength="10" type="password" placeholder="${u?'اتركه فارغًا لعدم التغيير':''}"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveUser(${u?.id||'null'})">حفظ</button>
+    </div>`;
+}
+async function editUser(id){ openModal(userFormHTML(await dbGet('users', id))); }
+async function saveUser(id){
+  const name = document.getElementById('f_uname').value.trim();
+  const role = document.getElementById('f_urole').value;
+  const pin = document.getElementById('f_upin').value;
+  if(!name){ showToast('⚠️ اسم المستخدم مطلوب'); return; }
+  if(!id && !/^\d{4,10}$/.test(pin)){ showToast('⚠️ رمز الدخول يجب أن يكون بين 4 و10 أرقام'); return; }
+  if(pin && !/^\d{4,10}$/.test(pin)){ showToast('⚠️ رمز الدخول يجب أن يكون بين 4 و10 أرقام'); return; }
+  const users = await dbGetAll('users');
+  if(pin && users.some(u=>u.id!==id && u.pin===pin)){ showToast('⚠️ هذا الرمز مستخدم من قبل مستخدم آخر'); return; }
+  const obj = {name, role};
+  if(id){ const existing = await dbGet('users', id); obj.id=id; obj.pin = pin || existing.pin; }
+  else obj.pin = pin;
+  await dbPut('users', obj);
+  closeModal(); showToast('✅ تم حفظ المستخدم'); renderSettings();
+}
+async function deleteUser(id){
+  const users = await dbGetAll('users');
+  const target = users.find(u=>u.id===id);
+  if(target?.role==='admin' && users.filter(u=>u.role==='admin').length<=1){
+    showToast('⚠️ لا يمكن حذف آخر مدير في النظام'); return;
+  }
+  if(!confirm('حذف هذا المستخدم؟')) return;
+  await dbDelete('users', id);
+  showToast('🗑️ تم حذف المستخدم'); renderSettings();
+}
+async function changePin(){
+  const p1 = document.getElementById('f_newpin').value;
+  const p2 = document.getElementById('f_newpin2').value;
+  if(!/^\d{4,10}$/.test(p1)){ showToast('⚠️ الرمز يجب أن يكون بين 4 و10 أرقام'); return; }
+  if(p1!==p2){ showToast('⚠️ الرمزان غير متطابقين'); return; }
+  const users = await dbGetAll('users');
+  if(users.some(u=>u.id!==currentUser.id && u.pin===p1)){ showToast('⚠️ هذا الرمز مستخدم من قبل مستخدم آخر'); return; }
+  currentUser.pin = p1;
+  await dbPut('users', currentUser);
+  showToast('✅ تم تغيير رمزك الشخصي');
+}
+async function backupData(){
+  const data = {};
+  for(const s of ['meds','customers','sales','payments','settings','patients','appointments','visits','suppliers','purchases','supplierPayments','supplierReturns','customerReturns','users','emergencies']) data[s] = await dbGetAll(s);
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `نسخة-احتياطية-عيادة-غزة-${todayISO()}.json`;
+  a.click();
+  showToast('✅ تم تنزيل النسخة الاحتياطية');
+}
+async function restoreData(evt){
+  const file = evt.target.files[0];
+  if(!file) return;
+  if(!confirm('سيتم استبدال البيانات الحالية بالكامل بمحتوى الملف. هل تريد المتابعة؟')) return;
+  const text = await file.text();
+  try{
+    const data = JSON.parse(text);
+    for(const s of ['meds','customers','sales','payments','settings','patients','appointments','visits','suppliers','purchases','supplierPayments','supplierReturns','customerReturns','users','emergencies']){
+      await dbClear(s);
+      if(Array.isArray(data[s])) for(const item of data[s]) await dbPut(s, item);
+    }
+    const remainingUsers = await dbGetAll('users');
+    if(!remainingUsers.length){ await dbPut('users', {name:'المدير', role:'admin', pin:'1234'}); }
+    showToast('✅ تم استعادة البيانات بنجاح');
+    renderSettings();
+  }catch(e){ showToast('⚠️ ملف غير صالح'); }
+}
+async function wipeData(){
+  if(!confirm('سيتم حذف جميع البيانات نهائيًا (الأدوية، العملاء، المبيعات، الديون). هل أنت متأكد؟')) return;
+  if(!confirm('تأكيد أخير: هذا الإجراء لا يمكن التراجع عنه. متابعة؟')) return;
+  for(const s of ['meds','customers','sales','payments']) await dbClear(s);
+  showToast('🗑️ تم حذف جميع البيانات');
+  goTo('dashboard');
+}
+
+/* =====================================================================
+   مسح الباركود بالكاميرا
+   ===================================================================== */
+let scanStream = null, scanRAF = null;
+document.getElementById('scanBg').addEventListener('click', e=>{ if(e.target.id==='scanBg') closeScan(); });
+
+async function scanBarcode(onResult){
+  const bg = document.getElementById('scanBg');
+  const video = document.getElementById('scanVideo');
+  const msg = document.getElementById('scanMsg');
+  bg.classList.add('active');
+  msg.textContent = 'جارٍ تشغيل الكاميرا...';
+
+  if(!window.isSecureContext){
+    msg.innerHTML = '⚠️ الكاميرا لا تعمل عند فتح الملف مباشرة من الجهاز (file://) — هذا قيد أمان من المتصفح نفسه.<br><br>الحل: استضف الملف عبر رابط آمن (مثل Netlify Drop) وافتحه من هناك بـ Chrome، أو أدخل الرمز يدويًا الآن.';
+    return;
+  }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    msg.textContent = '⚠️ الكاميرا غير مدعومة على هذا المتصفح.';
+    return;
+  }
+  try{
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    video.srcObject = scanStream;
+    await video.play();
+  }catch(e){
+    if(e.name==='NotAllowedError') msg.innerHTML = '⚠️ تم رفض إذن الكاميرا.<br>افتح إعدادات الموقع في المتصفح وفعّل صلاحية الكاميرا يدويًا، ثم أعد المحاولة.';
+    else if(e.name==='NotFoundError') msg.textContent = '⚠️ لم يتم العثور على كاميرا في هذا الجهاز.';
+    else if(e.name==='NotReadableError') msg.textContent = '⚠️ الكاميرا مستخدمة من تطبيق آخر حاليًا. أغلقه وحاول مجددًا.';
+    else msg.textContent = '⚠️ تعذر تشغيل الكاميرا: '+(e.message||e.name||'خطأ غير معروف');
+    return;
+  }
+
+  if(!('BarcodeDetector' in window)){
+    msg.textContent = 'جارٍ تحميل مكتبة المسح (أول مرة فقط، تحتاج إنترنت)...';
+    try{
+      await loadZXing();
+      msg.textContent = 'وجّه الكاميرا نحو الباركود...';
+      window.__zxReader = new ZXing.BrowserMultiFormatReader();
+      window.__zxReader.decodeFromVideoElement(video, (result, err)=>{
+        if(result){
+          const val = result.getText();
+          closeScan();
+          onResult(val);
+          showToast('✅ تم مسح الباركود بنجاح');
+        }
+      });
+    }catch(e){
+      msg.innerHTML = '⚠️ تعذر تفعيل المسح على هذا المتصفح (يحتاج إنترنت أول مرة لتحميل المكتبة، أو استخدم Chrome على أندرويد).<br>أدخل الرمز يدويًا.';
+    }
+    return;
+  }
+
+  msg.textContent = 'وجّه الكاميرا نحو الباركود...';
+  let detector;
+  try{
+    detector = new BarcodeDetector({ formats: ['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code','itf'] });
+  }catch(e){
+    msg.textContent = '⚠️ تعذر تهيئة ماسح الباركود على هذا المتصفح.';
+    return;
+  }
+  const loop = async ()=>{
+    if(!scanStream) return;
+    try{
+      const codes = await detector.detect(video);
+      if(codes && codes.length){
+        const val = codes[0].rawValue;
+        closeScan();
+        onResult(val);
+        showToast('✅ تم مسح الباركود بنجاح');
+        return;
+      }
+    }catch(err){ /* تجاهل ونحاول مجددًا */ }
+    scanRAF = requestAnimationFrame(loop);
+  };
+  loop();
+}
+function loadZXing(){
+  return new Promise((resolve,reject)=>{
+    if(window.ZXing) return resolve(window.ZXing);
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/zxing-library/0.19.1/index.min.js';
+    s.onload = ()=> window.ZXing ? resolve(window.ZXing) : reject(new Error('ZXing failed to load'));
+    s.onerror = ()=> reject(new Error('تعذر تحميل مكتبة المسح — تحقق من الإنترنت'));
+    document.head.appendChild(s);
+  });
+}
+function closeScan(){
+  document.getElementById('scanBg').classList.remove('active');
+  if(scanRAF) cancelAnimationFrame(scanRAF);
+  if(window.__zxReader){ try{ window.__zxReader.reset(); }catch(e){} window.__zxReader=null; }
+  if(scanStream){ scanStream.getTracks().forEach(t=>t.stop()); scanStream=null; }
+  const video = document.getElementById('scanVideo');
+  video.pause(); video.srcObject = null;
+}
+async function onScanForSale(code){
+  const meds = await dbGetAll('meds');
+  const m = meds.find(x=> x.barcode && x.barcode===code);
+  if(m){ addToCart(m.id); }
+  else { saleSearchQuery = code; renderSales(); showToast('⚠️ لا يوجد دواء بهذا الباركود، تحقق من الاسم يدويًا'); }
+}
+
+/* ---------------------- بدء التشغيل ---------------------- */
+function showStartupError(reason){
+  const card = document.querySelector('#login-screen .login-card');
+  if(!card) return;
+  card.innerHTML = `
+    <div class="brand-badge" style="background:var(--red-600, #dc2626);">⚠️</div>
+    <h1>تعذّر تشغيل التطبيق</h1>
+    <div class="sub" style="line-height:1.9;">
+      لم يتمكن التطبيق من فتح قاعدة البيانات المحلية على هذا الجهاز، لذلك لا يمكن المتابعة لتسجيل الدخول.
+    </div>
+    <div style="background:var(--sand-100,#f4f0e6);border-radius:12px;padding:12px 14px;margin-top:14px;text-align:right;font-size:12.5px;color:var(--ink-600,#555);line-height:1.9;">
+      <b>السبب الأكثر شيوعًا:</b> فتح الملف مباشرة من مدير الملفات (رابط يبدأ بـ file://) بدل فتحه من داخل متصفح عبر رابط ويب (http/https).<br><br>
+      <b>الحل:</b><br>
+      1) افتح الملف من داخل متصفح كروم عبر استضافته على رابط ويب (وليس بفتحه مباشرة كملف).<br>
+      2) بعدها استخدم خيار "إضافة إلى الشاشة الرئيسية" من قائمة المتصفح لتثبيته بشكل صحيح.<br>
+      3) إذا كان مثبتًا مسبقًا بطريقة خاطئة، احذف الأيقونة وأعد التثبيت بالطريقة أعلاه.
+    </div>
+    ${reason ? `<div class="muted" style="margin-top:10px;font-size:11px;direction:ltr;text-align:left;word-break:break-all;">${reason}</div>` : ''}
+    <div class="modal-actions" style="justify-content:center;margin-top:16px;">
+      <button class="btn btn-primary" onclick="location.reload()">🔄 إعادة المحاولة</button>
+    </div>
+  `;
+}
+openDB().then(initAuth).catch(err=>{
+  console.error('فشل فتح قاعدة البيانات:', err);
+  const reason = (err && err.target && err.target.error) ? String(err.target.error) : (err && err.message) ? err.message : String(err);
+  showStartupError(reason);
+});
+</script>
+</body>
+</html>
